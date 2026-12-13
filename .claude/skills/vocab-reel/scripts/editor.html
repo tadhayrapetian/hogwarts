@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тексты урока</title>
+<style>
+:root{--bg:#2a2622;--panel:#33302b;--ink:#F2F1E2;--mut:#b3a99d;--rust:#AD4C28;--soft:#DDA48D;--line:#4a443d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;height:100vh;overflow:hidden}
+#left{flex:1;min-width:0;overflow:auto;padding:18px 22px 80px}
+#right{width:430px;flex:none;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:16px;gap:10px;background:#221f1c}
+h1{font:600 18px Georgia,serif;margin:0 0 4px}
+.file{color:var(--mut);font-size:12px;word-break:break-all;margin-bottom:12px}
+.help{background:var(--panel);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--mut);margin-bottom:16px}
+.help code{color:var(--soft);background:#0002;padding:1px 5px;border-radius:4px}
+.page{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.page.cur{border-color:var(--rust)}
+.ph{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);cursor:pointer}
+.ph .n{width:24px;height:24px;border-radius:50%;background:var(--rust);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.ph .t{flex:1;font-weight:600}
+.ph .tm{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
+.fields{padding:8px 12px 12px;display:grid;gap:8px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+input,textarea{width:100%;background:#1d1a17;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:16px/1.35 Georgia,"Noto Serif Armenian",serif;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--soft)}
+.stage{position:relative;width:378px;height:672px;border-radius:14px;overflow:hidden;background:#b8aca4;flex:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage iframe{position:absolute;left:0;top:0;width:1080px;height:1920px;border:0;transform:scale(.35);transform-origin:0 0;background:transparent;pointer-events:none}
+.ctl{display:flex;gap:8px;align-items:center;width:378px}
+.ctl input[type=range]{flex:1;padding:0}
+.ctl .tc{font-variant-numeric:tabular-nums;width:92px;text-align:right;color:var(--mut);font-size:13px}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button.main{background:var(--rust);border-color:var(--rust)}
+button:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:8px;width:378px}
+.bar button{flex:1}
+#status{width:378px;font-size:13px;color:var(--mut);min-height:20px}
+#status.err{color:#ff9b85}
+#log{width:378px;font:12px/1.35 ui-monospace,Menlo,monospace;color:var(--mut);white-space:pre-wrap;max-height:120px;overflow:auto}
+</style>
+</head>
+<body>
+<div id="left">
+  <h1>Тексты на видео</h1>
+  <div class="file" id="file"></div>
+  <div class="help">Меняется только текст: анимации, тайминги и монтаж остаются как были. Разметка:
+    <code>**слово**</code> ключевое (жирное + выделение) · <code>==слово==</code> только выделение · <code>[[слово]]</code> рыжий акцент ·
+    <code>*слово*</code> жирное · <code>___</code> пропуск · Enter внутри поля — перенос строки на карточке.
+    Если у текста стоит привязка к голосу, слова, которых нет в речи, появятся сразу после предыдущих.</div>
+  <div id="pages"></div>
+</div>
+<div id="right">
+  <div class="stage"><img id="bg" alt=""><iframe id="ov" src="/skill/scripts/overlay.html"></iframe></div>
+  <div class="ctl"><button id="play">▶</button><input type="range" id="time" min="0" step="0.033" value="0"><span class="tc" id="tc">0:00.0</span></div>
+  <div class="bar"><button id="save" class="main" disabled>Сохранить</button><button id="render">Собрать видео</button></div>
+  <div id="status"></div>
+  <div id="log"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let lesson,resolved=null,total=0,t=0,dirty=false,playing=false,ovReady=false;
+const fmt=x=>`${Math.floor(x/60)}:${(x%60).toFixed(1).padStart(4,'0')}`;
+const get=(o,p)=>p.reduce((a,k)=>a?.[k],o);
+const set=(o,p,v)=>{const last=p[p.length-1];get(o,p.slice(0,-1))[last]=v};
+function status(msg,err){const s=$('#status');s.textContent=msg;s.className=err?'err':''}
+
+// ---- field list: [label, path, multiline, transform] ----
+function fieldsOf(pg,i){
+  const F=[];const P=['pages',i];
+  if(pg.header!==false&&pg.title!=null)F.push(['Заголовок',[...P,'title']]);
+  (pg.blocks||[]).forEach((b,j)=>{const B=[...P,'blocks',j];
+    switch(b.kind){
+      case 'word':F.push(['Слово крупно',[...B,'text']]);break;
+      case 'text':F.push([b.italic?'Подсказка (курсив)':'Текст',[...B,'text'],true]);break;
+      case 'example':F.push(['Пример',[...B,'text'],true]);if(b.fill)F.push(['Ответ в пропуск',[...B,'fill','text']]);break;
+      case 'chips':b.rows.forEach((r,ri)=>r.forEach((c,ci)=>F.push([`Чип ${ri+1}.${ci+1}`,[...B,'rows',ri,ci,'text']])));break;
+      case 'syllables':F.push(['Слоги (через ·)',[...B,'syllables'],false,'syl']);F.push(['Транскрипция',[...B,'ipa']]);break;
+      case 'pause':F.push(['Пауза',[...B,'label']]);break;
+      case 'options':b.items.forEach((it,k)=>F.push([`Вариант ${k+1}`,[...B,'items',k,'label']]));break;
+      case 'checklist':F.push(['Заголовок чеклиста',[...B,'title']]);b.items.forEach((it,k)=>F.push([`Пункт ${k+1}`,[...B,'items',k,'text']]));if(b.footer)F.push(['Итог',[...B,'footer','text']]);break;
+      case 'button':F.push(['Кнопка',[...B,'text']]);break;
+      case 'html':F.push(['HTML',[...B,'html'],true]);break;
+    }});
+  return F;
+}
+function pageTitle(pg,i){if(pg.header===false){const b=pg.blocks?.[0];return b?.kind==='checklist'?'Чеклист':b?.kind==='word'?'Хук':'Карточка без шапки'}
+  return (pg.fullscreen?'На весь экран · ':'')+(pg.keep?'↳ ':'')+(pg.title||'')}
+function build(){
+  const root=$('#pages');root.innerHTML='';
+  // clips of the hook
+  const clips=lesson.timeline.map((c,k)=>[c,k]).filter(([c])=>c.clip);
+  if(clips.length){const box=document.createElement('div');box.className='page';
+    box.innerHTML='<div class="ph"><span class="n">▶</span><span class="t">Клипы хука</span></div><div class="fields"></div>';
+    const fl=box.querySelector('.fields');
+    clips.forEach(([c,k],m)=>{addField(fl,`Клип ${m+1}: подпись сверху`,['timeline',k,'label'],false,null,()=>clipStart(k));addField(fl,`Клип ${m+1}: субтитр`,['timeline',k,'caption'],true,null,()=>clipStart(k))});
+    root.appendChild(box)}
+  lesson.pages.forEach((pg,i)=>{const F=fieldsOf(pg,i);if(!F.length)return;
+    const box=document.createElement('div');box.className='page';box.dataset.i=i;
+    box.innerHTML=`<div class="ph"><span class="n">${pg.header===false?'•':pg.step}</span><span class="t"></span><span class="tm"></span></div><div class="fields"></div>`;
+    box.querySelector('.t').textContent=pageTitle(pg,i);
+    box.querySelector('.ph').onclick=()=>seek(showTime(i));
+    const fl=box.querySelector('.fields');
+    for(const [lab,p,multi,tr] of F)addField(fl,lab,p,multi,tr,()=>showTime(i,p));
+    root.appendChild(box)});
+}
+function addField(fl,lab,p,multi,tr,when){
+  const wrap=document.createElement('div');const l=document.createElement('label');l.textContent=lab;
+  const el=document.createElement(multi?'textarea':'input');
+  let v=get(lesson,p);if(tr==='syl')v=v.join(' · ');el.value=v??'';
+  if(multi)el.rows=Math.max(1,String(v??'').split('\n').length);
+  el.oninput=()=>{let x=el.value;if(tr==='syl')x=x.split('·').map(s=>s.trim()).filter(Boolean);set(lesson,p,x);
+    if(multi)el.rows=Math.max(1,el.value.split('\n').length);markDirty();schedule()};
+  el.onfocus=()=>{const w=when();if(w!=null)seek(w)};
+  wrap.append(l,el);fl.appendChild(wrap);
+}
+function clipStart(k){if(!resolved)return null;let n=0;for(let i=0;i<k;i++)if(lesson.timeline[i].clip)n++;const c=resolved.overlayLesson.clips[n];return c?c.start+Math.min(1.5,(c.end-c.start)*.8):null}
+// a moment where the page (and the edited block) is fully shown
+function showTime(i,p){if(!resolved)return null;const pages=resolved.overlayLesson.pages;const pg=pages[i];
+  const next=pages.slice(i+1).find(x=>!x.keep)?.at??resolved.overlayLesson.end;
+  let last=pg.at+.6;const visit=o=>{if(Array.isArray(o))return o.forEach(visit);if(!o||typeof o!=='object')return;
+    for(const k of ['at','textAt','highlightAt','checkAt','splitAt','ipaAt'])if(typeof o[k]==='number'&&o[k]<next)last=Math.max(last,o[k]);
+    if(Array.isArray(o.words))last=Math.max(last,...o.words.filter(x=>x<next));if(o.fill&&o.fill.at<next)last=Math.max(last,o.fill.at);
+    for(const k in o)if(o[k]&&typeof o[k]==='object')visit(o[k])};
+  visit(pg.blocks);if(pg.keep){/* title-only page: show it right after its switch */last=pg.at+.6}
+  return Math.min(last+.7,next-.15)}
+
+// ---- preview ----
+const ov=()=>$('#ov').contentWindow;
+let timer=null;function schedule(){clearTimeout(timer);timer=setTimeout(refresh,250)}
+async function refresh(){
+  const r=await fetch('/api/preview',{method:'POST',body:JSON.stringify(lesson)});const j=await r.json();
+  if(!r.ok){status('Ошибка: '+j.error,true);return}
+  resolved=j;total=j.total;$('#time').max=total.toFixed(2);
+  await ov().setup(j.overlayLesson);ovReady=true;seek(t,true);if(!dirty)status('');
+}
+let bgT=-1;
+function seek(x,force){if(x==null||!ovReady)return;t=Math.max(0,Math.min(total,x));
+  for(let s=Math.max(0,t-1.5);s<t;s+=1/30)ov().renderFrame(s);ov().renderFrame(t);
+  $('#time').value=t;$('#tc').textContent=fmt(t);
+  const bt=Math.round(t*2)/2;if(force||bt!==bgT){bgT=bt;$('#bg').src='/api/frame?t='+bt}
+  const pages=resolved.overlayLesson.pages;let k=-1;pages.forEach((p,i)=>{if(p.at<=t)k=i});
+  while(k>0&&pages[k].keep)k--;
+  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('cur',Number(e.dataset.i)===k))}
+$('#time').oninput=e=>{playing=false;$('#play').textContent='▶';seek(Number(e.target.value))};
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'❚❚':'▶';if(playing){let last=performance.now();
+  const step=now=>{if(!playing)return;const dt=(now-last)/1000;last=now;t+=dt;if(t>=total){playing=false;$('#play').textContent='▶';return}
+    ov().renderFrame(t);$('#time').value=t;$('#tc').textContent=fmt(t);const bt=Math.round(t*2)/2;if(bt!==bgT){bgT=bt;$('#bg').src='/api/frame?t='+bt}requestAnimationFrame(step)};
+  requestAnimationFrame(step)}};
+
+// ---- save / render ----
+function markDirty(){dirty=true;$('#save').disabled=false;status('Есть несохранённые изменения')}
+async function save(){const r=await fetch('/api/save',{method:'POST',body:JSON.stringify(lesson)});const j=await r.json();
+  if(!r.ok){status('Не сохранено: '+j.error,true);return false}dirty=false;$('#save').disabled=true;status('Сохранено в lesson.json (прошлая версия — lesson.json.bak)');return true}
+$('#save').onclick=save;
+$('#render').onclick=async()=>{if(dirty&&!(await save()))return;$('#render').disabled=true;await fetch('/api/render',{method:'POST'});poll()};
+async function poll(){const j=await (await fetch('/api/render')).json();$('#log').textContent=j.log.join('\n');
+  if(j.running){status('Собираю видео…');setTimeout(poll,1000);return}
+  $('#render').disabled=false;status(j.code===0?'Готово: '+j.out:'Сборка упала, см. лог',j.code!==0)}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();return ''}};
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();if(dirty)save()}});
+
+(async()=>{const j=await (await fetch('/api/lesson')).json();lesson=j.lesson;$('#file').textContent=j.file;build();
+  const f=$('#ov');if(!f.contentWindow.setup)await new Promise(r=>f.onload=r);await refresh();seek(1)})();
+</script>
+</body>
+</html>

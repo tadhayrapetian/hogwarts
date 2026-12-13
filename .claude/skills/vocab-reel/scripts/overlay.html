@@ -7,10 +7,13 @@
 @font-face{font-family:Gelasio;font-weight:400;font-style:italic;src:url(../assets/fonts/gelasio-latin-400-italic.woff2)}
 @font-face{font-family:Gelasio;font-weight:700;font-style:normal;src:url(../assets/fonts/gelasio-latin-700-normal.woff2)}
 @font-face{font-family:Gelasio;font-weight:700;font-style:italic;src:url(../assets/fonts/gelasio-latin-700-italic.woff2)}
+@font-face{font-family:"Noto Serif Armenian";font-weight:400;src:url(../assets/fonts/noto-serif-armenian-armenian-400-normal.woff2)}
+@font-face{font-family:"Noto Serif Armenian";font-weight:700;src:url(../assets/fonts/noto-serif-armenian-armenian-700-normal.woff2)}
 :root{
   --cream:#F2F1E2; --ink:#16140F; --muted:#6F665D; --rust:#AD4C28; --rust-soft:#DDA48D;
   --dot-off:#CFC8BC; --peach:#F2CDB0; --line:rgba(40,25,15,.12);
-  --serif: Georgia, Gelasio, "Liberation Serif", serif;
+  /* Armenian letters are not in Georgia: the browser takes them glyph-by-glyph from the next family */
+  --serif: Georgia, Gelasio, "Noto Serif Armenian", "Liberation Serif", serif;
 }
 html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
 body{font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -271,6 +274,7 @@ window.renderFrame=function(t){
 
 window.setup=async function(lesson){
   L=lesson;card=document.getElementById('card');clipEl=document.getElementById('clip');
+  card.innerHTML='';clipEl._c=null;tw={h:null,from:0,to:0,start:0}; // allow re-setup (editor preview)
   pages=[];L.pages.forEach((pg,i)=>pages.push(buildPage(pg,i)));
   await document.fonts.ready;
   for(const p of pages)p.el.style.display='none';
