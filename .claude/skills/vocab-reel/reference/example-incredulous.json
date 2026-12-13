@@ -1,0 +1,92 @@
+{
+  "talk": "talk.mp4",
+  "transcript": "words.json",
+  "output": "incredulous.mp4",
+  "steps": 5,
+  "end": 169.4,
+  "timeline": [
+    { "talk": [0, 2.73] },
+    { "clip": "clips/MINDY.mp4",  "label": "Mindy Kaling · Late Night", "caption": "But he was so ==incredulous==.", "highlightAt": 1.0 },
+    { "clip": "clips/TODAY.mp4",  "label": "Today Show · NBC", "caption": "Everybody's still ==incredulous== that\nyou have not seen Ghostbusters.", "highlightAt": 0.8 },
+    { "clip": "clips/SETH.mp4",   "label": "Seth Meyers · Today Show", "caption": "I promise to be ==incredulous== about\ncurrent events.", "highlightAt": 1.1 },
+    { "clip": "clips/KIMMEL.mp4", "label": "Jimmy Kimmel Live · ABC", "caption": "==incredulous==...", "highlightAt": 0.25 },
+    { "clip": "clips/CUSACK.mp4", "label": "John Cusack · Shadows and Fog", "caption": "incredulous" },
+    { "talk": [2.73] }
+  ],
+  "pages": [
+    { "at": 0, "header": false, "blocks": [
+      { "kind": "word", "text": "incredulous", "at": 0, "highlightAll": true, "highlightAt": 1.4 } ] },
+
+    { "at": 2.9, "step": 1, "title": "Understand", "blocks": [
+      { "kind": "text", "text": "Understand the word\nin context", "at": 4.6, "sync": true },
+      { "kind": "text", "text": "Let's look at an example", "size": "s", "italic": true, "at": 8.1, "sync": true } ] },
+
+    { "at": 10.3, "step": 1, "title": "Understand", "blocks": [
+      { "kind": "example", "image": "img/man.jpg", "at": 10.5, "text": "He was\n**incredulous** when\nhe saw the high price.", "textAt": 10.9, "sync": true, "hlSay": "incredulous", "after": 16 },
+      { "kind": "chips", "rows": [
+        [ { "text": "confused", "say": "confused", "after": 24 }, { "text": "surprised", "say": "surprised", "after": 24 } ],
+        [ { "text": "doesn't want to believe it", "say": "doesn't", "after": 28 } ] ] } ] },
+
+    { "at": 43.4, "step": 1, "title": "Understand", "blocks": [
+      { "kind": "example", "image": "img/woman.jpg", "at": 43.7, "text": "She was\n**incredulous** when\nhe didn't call her\nafter their first date.", "textAt": 44.4, "sync": true },
+      { "kind": "chips", "rows": [
+        [ { "text": "waiting", "say": "waiting", "after": 52 }, { "text": "confused", "say": "confused", "after": 62 }, { "text": "a little angry", "say": "little", "after": 66 } ],
+        [ { "text": "doesn't want to believe it", "say": "doesn't", "after": 69 } ] ] } ] },
+
+    { "at": 74.9, "step": 1, "title": "Understand", "blocks": [
+      { "kind": "word", "text": "in==cred==ulous", "at": 75.1, "highlightAt": 79.3 },
+      { "kind": "text", "text": "==cred==it", "at": 80.0, "highlightAt": 80.4 } ] },
+
+    { "at": 84.6, "step": 1, "title": "Understand", "blocks": [
+      { "kind": "example", "image": "img/card.jpg", "at": 84.8, "text": "Credit cards are\nbased on **trust**.", "textAt": 85.18, "sync": true },
+      { "kind": "chips", "rows": [
+        [ { "text": "believing someone", "say": "believing", "after": 88 } ],
+        [ { "text": "will pay you back", "say": "will", "after": 91 } ] ] } ] },
+
+    { "at": 97.4, "step": 2, "title": "Say it", "blocks": [
+      { "kind": "syllables", "at": 97.7, "syllables": ["in", "cred", "u", "lous"], "stress": 1, "ipa": "/ɪnˈkrɛdʒ.ə.ləs/", "ipaAt": 98.3, "splitAt": 99.2,
+        "karaoke": [[101.0, 101.6], [101.6, 102.3], [102.3, 102.8], [102.8, 103.5]] } ] },
+    { "at": 104.2, "keep": true, "step": 2, "title": "Your turn", "titleItalic": true, "blocks": [] },
+    { "at": 107.6, "keep": true, "step": 2, "title": "Say it", "blocks": [] },
+
+    { "at": 109.3, "step": 3, "title": "From memory", "blocks": [
+      { "kind": "example", "image": "img/game.jpg", "at": 109.6, "text": "When she saw\nhim winning,\nshe was ___.", "textAt": 109.9, "fill": { "text": "incredulous", "at": 117.6 } } ] },
+    { "at": 112.4, "keep": true, "step": 3, "title": "Your turn", "titleItalic": true, "blocks": [] },
+
+    { "at": 119.0, "step": 4, "title": "Your life", "blocks": [
+      { "kind": "text", "text": "An example from\n[[YOUR]] life", "at": 120.86, "sync": true },
+      { "kind": "text", "text": "What do you find hard to believe?", "size": "s", "italic": true, "at": 128.9, "sync": true } ] },
+
+    { "at": 133.6, "step": 4, "fullscreen": true, "blocks": [
+      { "kind": "text", "text": "Say a sentence\nabout [[YOUR]] life", "at": 134.0 },
+      { "kind": "text", "text": "What do you find hard to believe?", "size": "s", "italic": true, "at": 134.6 },
+      { "kind": "word", "text": "incredulous", "bold": true, "highlightAll": true, "at": 135.1, "highlightAt": 135.6 },
+      { "kind": "pause", "label": "Pause the video and say it", "at": 135.9, "until": 138.3 } ] },
+
+    { "at": 138.5, "step": 5, "title": "Write it", "blocks": [
+      { "kind": "example", "image": "img/notebook.jpg", "at": 139.0, "text": "Take a pen and\nwrite down\nyour example", "textAt": 141.6, "sync": true },
+      { "kind": "text", "text": "the sentence you just said", "size": "s", "italic": true, "at": 145.78, "sync": true } ] },
+
+    { "at": 151.0, "step": 5, "fullscreen": true, "blocks": [
+      { "kind": "text", "text": "Write it down", "at": 151.4 },
+      { "kind": "options", "at": 151.7, "items": [
+        { "image": "img/phone.jpg", "label": "On your phone", "at": 151.7 },
+        { "image": "img/paper.jpg", "label": "On paper", "at": 152.0 } ] },
+      { "kind": "pause", "label": "Pause the video", "at": 152.5, "until": 157.2 } ] },
+
+    { "at": 157.4, "header": false, "blocks": [
+      { "kind": "checklist", "title": "Follow these 5 steps", "at": 157.6, "items": [
+        { "text": "Understand it in context", "at": 157.8, "checkAt": 158.6 },
+        { "text": "Say it out loud",          "at": 157.9, "checkAt": 159.1 },
+        { "text": "Say it in a sentence",     "at": 158.0, "checkAt": 159.6 },
+        { "text": "Make it true for your life", "at": 158.1, "checkAt": 160.1 },
+        { "text": "Write it down",            "at": 158.2, "checkAt": 160.6 } ],
+        "footer": { "text": "= remember them forever", "say": "remember", "after": 161 } } ] },
+
+    { "at": 163.6, "header": false, "blocks": [
+      { "kind": "text", "text": "==More lessons like this==", "size": "m", "italic": true, "accent": true, "at": 163.9, "stagger": 0.08, "highlightAt": 164.6 },
+      { "kind": "text", "text": "Clear English with Eric", "size": "m", "at": 164.5, "stagger": 0.08 },
+      { "kind": "html", "cls": "center", "html": "<span style='font-size:36px;font-style:italic'>on </span><b style='font-family:Helvetica,Arial,sans-serif;font-size:62px'><span style='color:#2D6FE0'>s</span><span style='color:#E0483A'>k</span><span style='color:#F2B233'>o</span><span style='color:#2D6FE0'>o</span><span style='color:#2DA84F'>l</span></b>", "at": 165.6 },
+      { "kind": "button", "text": "Link in my bio", "say": "link", "after": 167 } ] }
+  ]
+}
