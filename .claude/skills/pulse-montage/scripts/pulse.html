@@ -1,0 +1,149 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(../assets/fonts/anton-latin-400-normal.woff2)}
+@font-face{font-family:Anton;src:url(../assets/fonts/anton-latin-ext-400-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Inter;font-weight:400;src:url(../assets/fonts/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(../assets/fonts/inter-latin-800-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(../assets/fonts/inter-latin-ext-400-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Inter;font-weight:800;src:url(../assets/fonts/inter-latin-ext-800-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Arm;font-weight:400;src:url(../assets/fonts/noto-sans-armenian-armenian-400-normal.woff2)}
+@font-face{font-family:Arm;font-weight:800;src:url(../assets/fonts/noto-sans-armenian-armenian-800-normal.woff2)}
+@font-face{font-family:Arm;font-weight:900;src:url(../assets/fonts/noto-sans-armenian-armenian-900-normal.woff2)}
+:root{--lime:#D7FF3C;--ink:#0B0B0C}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+body{font-family:Inter,Arm,"DejaVu Sans",sans-serif;color:#fff}
+.abs{position:absolute}
+#bar{left:60px;top:118px;height:6px;border-radius:6px;background:var(--lime);transform-origin:left center}
+#bartrack{left:60px;top:118px;width:960px;height:6px;border-radius:6px;background:rgba(255,255,255,.18)}
+#pill{left:540px;height:124px;border-radius:62px;background:var(--ink);transform:translate(-50%,-50%);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#sub{left:0;width:1080px;text-align:center;transform:translateY(-50%);font-weight:800;font-size:58px;white-space:nowrap;letter-spacing:-.01em}
+#sub span{display:inline-block;margin:0 .13em;will-change:transform}
+#slot{left:0;width:1080px;text-align:center}
+.tag{display:inline-block;font-family:Arm,Inter,sans-serif;font-weight:800;font-size:44px;background:var(--ink);color:#fff;padding:8px 26px 12px;border-radius:14px}
+.tag b{color:var(--lime);font-weight:800}
+.big{font-family:Anton,Arm,sans-serif;color:var(--lime);text-transform:uppercase;line-height:1;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+.syl{display:inline-block;margin:0 .04em}
+.ipa{font-family:Inter,"DejaVu Sans",sans-serif;font-size:50px;font-weight:400;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#wave{left:140px;width:800px;height:70px}
+#flash{inset:0;background:#fff;opacity:0}
+.band{left:0;width:1080px;background:var(--ink)}
+#sect{left:0;width:1080px;top:960px;transform:translateY(-50%);text-align:center}
+#sect .n{font-family:Anton;color:var(--lime);font-size:64px;letter-spacing:.08em}
+#sect .l{font-family:Arm,Anton,sans-serif;font-weight:900;font-size:112px;line-height:1.1;margin-top:6px}
+#sect .s{font-family:Inter,Arm;font-weight:800;font-size:40px;color:rgba(255,255,255,.7);margin-top:14px;letter-spacing:.12em;text-transform:uppercase}
+#recap{inset:0;padding:360px 90px 0;box-sizing:border-box}
+#recap .t{font-family:Arm,Anton,sans-serif;font-weight:900;font-size:96px;color:var(--lime);margin-bottom:40px}
+#recap .it{display:flex;align-items:baseline;margin:0 0 26px}
+#recap .ck{width:58px;flex:none;font-family:Inter;font-weight:800;font-size:56px;color:var(--lime)}
+#recap .en{font-family:Anton;font-size:82px;text-transform:uppercase;line-height:1}
+#recap .hy{font-family:Arm;font-weight:400;font-size:40px;color:rgba(255,255,255,.78);margin-left:22px}
+#recap .cta{display:inline-block;margin-top:44px;background:var(--lime);color:var(--ink);font-family:Arm,Inter;font-weight:900;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}
+</style></head>
+<body>
+<div id="bartrack" class="abs"></div><div id="bar" class="abs"></div>
+<div id="pill" class="abs"></div><div id="sub" class="abs"></div>
+<div id="slot" class="abs"></div>
+<svg id="wave" class="abs" viewBox="0 0 800 70"></svg>
+<div id="recap" class="abs"></div>
+<div id="bands"></div><div id="sect" class="abs"></div>
+<div id="flash" class="abs"></div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,p)=>a+(b-a)*p;
+const eOut=p=>1-Math.pow(1-clamp(p),3), eIn=p=>Math.pow(clamp(p),3), eIO=p=>{p=clamp(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
+const back=p=>{p=clamp(p);const c=2.2;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const $=id=>document.getElementById(id), S=(el,st)=>Object.assign(el.style,st);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const md=s=>esc(s).replace(/\*([^*]+)\*/g,'<b>$1</b>');
+let D, built={chunk:-1,slot:-1,sect:-1,recap:false}, BANDS=[];
+const rmsAt=t=>D.rms[clamp(Math.round(t*30),0,D.rms.length-1)]||0;
+
+window.setup=async d=>{D=d;
+  const bs=$('bands');const n=8,h=1920/n;
+  for(let i=0;i<n;i++){const b=document.createElement('div');b.className='band abs';S(b,{top:(i*h-1)+'px',height:(h+2)+'px'});bs.appendChild(b);BANDS.push(b)}
+  S($('pill'),{top:D.coverY+'px'});S($('sub'),{top:D.coverY+'px'});
+  await document.fonts.ready;
+  // measure big-word font sizes so every slot fits the width
+  const probe=document.createElement('div');probe.className='big';S(probe,{position:'absolute',visibility:'hidden',fontSize:'100px'});document.body.appendChild(probe);
+  for(const k of D.slots){probe.textContent=k.big;k.size=Math.min(k.maxSize||190,Math.floor(100*940/probe.offsetWidth))}
+  probe.remove();return true};
+
+function drawSub(t){
+  const i=D.chunks.findIndex(c=>t>=c.start&&t<c.end);
+  const sub=$('sub'),pill=$('pill');
+  if(i!==built.chunk){built.chunk=i;sub.innerHTML='';if(i>=0)for(const w of D.chunks[i].words){const s=document.createElement('span');s.textContent=w.text;sub.appendChild(s)}}
+  let wText=0;
+  if(i>=0){const c=D.chunks[i];[...sub.children].forEach((s,j)=>{const w=c.words[j];const p=(t-w.t)/.2;
+      const vis=t>=w.t;const sc=vis?(p<1?lerp(.55,1,back(p)):1):.55;
+      const active=vis&&(j===c.words.length-1?t<w.e+.15:t<c.words[j+1].t);
+      S(s,{opacity:vis?clamp(p*2.5).toFixed(3):'0',transform:`translateY(${vis?lerp(18,0,eOut(p)).toFixed(1):18}px) scale(${sc.toFixed(3)})`,color:active?'var(--lime)':'#fff'})});
+    wText=sub.scrollWidth?[...sub.children].reduce((a,s)=>a+s.offsetWidth+15,0):0}
+  // the pill is always on (it hides captions burned into the source) and breathes with the voice
+  const w=Math.max(D.pillMin,wText+90)*(1+rmsAt(t)*0.035);
+  S(pill,{width:w.toFixed(1)+'px',display:t<D.talkEnd?'block':'none'});S(sub,{display:t<D.talkEnd?'block':'none'});
+}
+
+function drawSlot(t){
+  const i=D.slots.findIndex(k=>t>=k.at-.02&&t<k.end+.2);
+  const slot=$('slot'),wave=$('wave');
+  if(i!==built.slot){built.slot=i;slot.innerHTML='';wave.innerHTML='';
+    if(i>=0){const k=D.slots[i];let h='';
+      if(k.hy)h+=`<div class="tag" style="margin-bottom:${k.kind==='stress'?44:18}px">${md(k.hy)}</div><br>`;
+      if(k.kind==='stress')h+=`<div class="big" style="font-size:${k.size}px">${k.syl.map((s,j)=>`<span class="syl" data-j="${j}">${esc(s)}</span>`).join('')}</div><div class="ipa" style="margin-top:14px">${esc(k.ipa||'')}</div>`;
+      else h+=`<div class="big" style="font-size:${k.size}px">${esc(k.big)}</div>`;
+      slot.innerHTML=h;
+      if(k.kind!=='stress'){let bars='';const n=50;for(let j=0;j<n;j++){const tt=lerp(k.wa,k.wb,j/(n-1));const a=Math.max(.08,rmsAt(tt));const hh=(a*64).toFixed(1);bars+=`<rect x="${j*16+3}" y="${(35-hh/2).toFixed(1)}" width="9" height="${hh}" rx="4.5" fill="#D7FF3C" data-j="${j}"/>`}wave.innerHTML=bars}}}
+  if(i<0){S(slot,{display:'none'});S(wave,{display:'none'});return}
+  const k=D.slots[i];S(slot,{display:'block'});
+  // vertical placement: tag + big word sit above the caption pill
+  const big=slot.querySelector('.big');const top=D.coverY-110-slot.offsetHeight-(k.kind==='stress'?0:70);
+  S(slot,{top:top+'px'});
+  const pIn=(t-k.at)/.16, pOut=(t-k.end)/.2;
+  const sc=lerp(1.55,1,eOut(pIn)), bl=lerp(14,0,eOut(pIn));
+  const op=clamp(pIn*3)*(1-clamp(pOut));
+  S(big,{transform:`scale(${sc.toFixed(3)})`,filter:`blur(${(bl+clamp(pOut)*10).toFixed(1)}px)`});
+  S(slot,{opacity:op.toFixed(3),transform:`translateY(${(-clamp(pOut)*24).toFixed(1)}px)`});
+  const tag=slot.querySelector('.tag');if(tag)S(tag,{transform:`translateY(${lerp(20,0,eOut((t-k.at-.08)/.25)).toFixed(1)}px)`,opacity:clamp((t-k.at-.08)/.2).toFixed(3)});
+  if(k.kind==='stress'){const beat=k.beat??k.at+.35;slot.querySelectorAll('.syl').forEach(s=>{const on=+s.dataset.j===k.stress;const p=eOut((t-beat)/.22);
+      S(s,{color:on?'var(--lime)':'#fff',transform:on?`translateY(${(-30*p).toFixed(1)}px) scale(${lerp(1,1.12,p).toFixed(3)})`:'none',opacity:on?'1':lerp(1,.75,p).toFixed(3)})});
+    const ipa=slot.querySelector('.ipa');S(ipa,{opacity:clamp((t-beat)/.25).toFixed(3)});S(wave,{display:'none'})}
+  else{S(wave,{display:'block',top:(D.coverY-160)+'px',opacity:op.toFixed(3)});
+    // the waveform of the phrase draws itself while it is being said
+    wave.querySelectorAll('rect').forEach(r=>{const j=+r.dataset.j;const tt=lerp(k.wa,k.wb,j/49);const p=eOut((t-tt)/.12);r.setAttribute('opacity',p.toFixed(3));r.setAttribute('transform',`translate(0 ${((1-p)*14).toFixed(1)})`)})}
+  // white punch flash on the hit
+  return k.at;
+}
+
+function drawSect(t){
+  const i=D.sections.findIndex(s=>t>=(s.intro?0:s.at-.3)&&t<s.at+.7);
+  const sect=$('sect');
+  if(i<0){BANDS.forEach(b=>S(b,{display:'none'}));S(sect,{display:'none'});return}
+  const s=D.sections[i];if(built.sect!==i){built.sect=i;sect.innerHTML=`<div class="n">${esc(s.num||'')}</div><div class="l">${esc(s.label||'')}</div>${s.sub?`<div class="s">${esc(s.sub)}</div>`:''}`}
+  const a=s.at-.3;BANDS.forEach((b,j)=>{const dir=j%2?1:-1;
+    const pin=s.intro?1:eIO((t-a-j*.018)/.26), pout=eIn((t-(s.at+.38)-j*.018)/.26);
+    const x=t<s.at+.38?(1-pin)*dir*1100:pout*-dir*1100;S(b,{display:'block',transform:`translateX(${x.toFixed(1)}px)`})});
+  const lp=s.intro?1:clamp((t-(s.at-.12))/.2), lo=clamp((t-(s.at+.34))/.14);
+  S(sect,{display:'block',opacity:(lp*(1-lo)).toFixed(3),transform:`translateY(-50%) scale(${lerp(1.12,1,eOut(lp)).toFixed(3)})`,filter:`blur(${((1-lp)*8+lo*8).toFixed(1)}px)`});
+}
+
+function drawRecap(t){const r=$('recap'),R=D.recap;
+  if(!R||t<R.at){S(r,{display:'none'});return}
+  if(!built.recap){built.recap=true;r.innerHTML=`<div class="t">${esc(R.title)}</div>`+R.items.map(it=>`<div class="it"><span class="ck">✓</span><span><span class="en">${esc(it.en)}</span><br><span class="hy" style="margin-left:0">${esc(it.hy)}</span></span></div>`).join('')+`<div class="cta">${esc(R.cta)}</div>`}
+  S(r,{display:'block'});
+  const ttl=r.querySelector('.t');const p0=eOut((t-R.at)/.3);S(ttl,{opacity:p0.toFixed(3),transform:`translateX(${lerp(-60,0,p0).toFixed(1)}px)`});
+  r.querySelectorAll('.it').forEach((el,j)=>{const at=R.at+.35+j*.32;const p=eOut((t-at)/.28);S(el,{opacity:p.toFixed(3),transform:`translateX(${lerp(80,0,p).toFixed(1)}px)`});
+    const ck=el.querySelector('.ck');const pc=back((t-at-.2)/.25);S(ck,{display:'inline-block',transform:`scale(${clamp(pc,0,1.3).toFixed(3)})`})});
+  const cta=r.querySelector('.cta');const at=R.at+.45+R.items.length*.32;const pc=(t-at)/.3;S(cta,{opacity:clamp(pc*2).toFixed(3),transform:`scale(${(pc<=0?.6:lerp(.6,1,back(pc))).toFixed(3)})`});
+}
+
+window.renderFrame=t=>{
+  drawSub(t);
+  const hit=drawSlot(t);
+  drawSect(t);drawRecap(t);
+  // progress line: grows with time, thickness follows the voice
+  const r=rmsAt(t);S($('bar'),{width:(960*clamp(t/D.total)).toFixed(1)+'px',height:(6+r*10).toFixed(1)+'px',top:(118-r*5).toFixed(1)+'px'});
+  const lastHit=D.slots.filter(k=>k.flash!==false&&t>=k.at).map(k=>k.at).pop();
+  S($('flash'),{opacity:lastHit!=null?(0.32*(1-clamp((t-lastHit)/.13))).toFixed(3):'0'});
+  return true};
+</script>
+</body></html>
