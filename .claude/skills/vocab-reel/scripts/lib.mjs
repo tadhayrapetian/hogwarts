@@ -37,9 +37,11 @@ export function prepare(lessonIn, baseDir, { imageUrl } = {}) {
   const toUrl = imageUrl ?? ((p) => pathToFileURL(rel(p)).href);
 
   const talk = rel(lesson.talk);
-  let outT = 0;
+  let outT = 0, lastTalk = 0;
   const segs = lesson.timeline.map((s) => {
-    if (s.talk) { const [a, b] = s.talk; const seg = { kind: 'talk', src: talk, in: a, out: b ?? duration(talk), start: outT }; seg.end = outT + seg.out - seg.in; outT = seg.end; return seg; }
+    if (s.hold != null) { // freeze frame of talk at s.hold for s.dur seconds; its page times continue talk time after the previous talk segment
+      const seg = { kind: 'hold', src: talk, at: s.hold, in: lastTalk, out: lastTalk + s.dur, start: outT }; seg.end = outT + s.dur; outT = seg.end; lastTalk = seg.out; return seg; }
+    if (s.talk) { const [a, b] = s.talk; const seg = { kind: 'talk', src: talk, in: a, out: b ?? duration(talk), start: outT }; seg.end = outT + seg.out - seg.in; outT = seg.end; lastTalk = seg.out; return seg; }
     const src = rel(s.clip); const a = s.in ?? 0, b = s.out ?? duration(src);
     const seg = { kind: 'clip', src, in: a, out: b, start: outT, end: outT + b - a, label: s.label, caption: s.caption,
       highlightAt: s.highlightAt != null ? outT + s.highlightAt : undefined, volume: s.volume ?? 1 };
@@ -47,7 +49,7 @@ export function prepare(lessonIn, baseDir, { imageUrl } = {}) {
   });
   const total = outT;
   const mapT = (t) => {
-    for (const s of segs) if (s.kind === 'talk' && t >= s.in - 1e-6 && t < s.out) return s.start + (t - s.in);
+    for (const s of segs) if ((s.kind === 'talk' || s.kind === 'hold') && t >= s.in - 1e-6 && t < s.out) return s.start + (t - s.in);
     const next = segs.find((s) => s.kind === 'talk' && s.in > t);
     return next ? next.start : total;
   };
@@ -101,6 +103,8 @@ export function prepare(lessonIn, baseDir, { imageUrl } = {}) {
   const overlayLesson = {
     steps: lesson.steps ?? 5,
     end: lesson.end != null ? mapT(lesson.end) : total,
+    cardTop: lesson.cardTop,
+    popIn: lesson.popIn,
     pages,
     clips: segs.filter((s) => s.kind === 'clip').map((s) => ({ start: s.start, end: s.end, label: s.label, caption: s.caption, highlightAt: s.highlightAt })),
   };
@@ -110,15 +114,22 @@ export function prepare(lessonIn, baseDir, { imageUrl } = {}) {
 // base video = talk segments + clips, normalized to 1080x1920/30fps/44.1k stereo; cached by content key
 export function buildBase(segs, work, log = console.log) {
   const list = [];
-  const key = JSON.stringify(segs.map((s) => [s.src, s.in, s.out, fs.statSync(s.src).mtimeMs, s.volume]));
+  const key = JSON.stringify(segs.map((s) => [s.kind, s.src, s.in, s.out, s.at, fs.statSync(s.src).mtimeMs, s.volume]));
   const baseOut = path.join(work, 'base.mp4'), keyFile = path.join(work, 'base.key');
   if (fs.existsSync(baseOut) && fs.existsSync(keyFile) && fs.readFileSync(keyFile, 'utf8') === key) return baseOut;
   segs.forEach((s, i) => {
     const f = path.join(work, `seg${String(i).padStart(3, '0')}.mp4`); list.push(`file '${f}'`);
+    const cover = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1`;
+    if (s.kind === 'hold') {
+      const d = String(s.out - s.in);
+      run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(s.at), '-i', s.src, '-f', 'lavfi', '-t', d, '-i', 'anullsrc=r=44100:cl=stereo',
+        '-filter_complex', `[0:v]${cover},trim=end_frame=1,gblur=sigma=30,eq=brightness=-0.12,tpad=stop_mode=clone:stop_duration=${d},fps=${FPS},format=yuv420p[v]`,
+        '-map', '[v]', '-map', '1:a', '-t', d, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-c:a', 'aac', '-b:a', '192k', f]);
+      log(`segment ${i + 1}/${segs.length} (hold)`); return;
+    }
     const a = ['-y', '-loglevel', 'error', '-ss', String(s.in), '-to', String(s.out), '-i', s.src];
     const audio = hasAudio(s.src);
     if (!audio) a.push('-f', 'lavfi', '-t', String(s.out - s.in), '-i', 'anullsrc=r=44100:cl=stereo');
-    const cover = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1`;
     const v = s.kind === 'talk'
       ? `[0:v]${cover},fps=${FPS},format=yuv420p[v]`
       : `[0:v]split[a][b];[a]${cover},gblur=sigma=45,eq=brightness=-0.20:saturation=0.85[bg];[b]scale=1000:-2,setsar=1[fg];[bg][fg]overlay=40:352,fps=${FPS},format=yuv420p[v]`;

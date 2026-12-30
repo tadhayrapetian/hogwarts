@@ -40,6 +40,8 @@ body{font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiase
 .txt{font-size:92px;line-height:1.16;text-align:center;margin-top:8px}
 .txt.m{font-size:70px;line-height:1.2}
 .txt.s{font-size:56px;line-height:1.25}
+.txt.sub{font-size:62px;line-height:1.22}
+.txt.xs{font-size:42px;line-height:1.32}
 .txt.left{text-align:left}
 .fs .txt{font-size:96px}
 .fs .txt.m{font-size:72px}
@@ -72,6 +74,12 @@ body{font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiase
 .opts .or{font-style:italic;color:var(--rust);font-size:56px;margin-top:-70px}
 .chk .ttl{font-size:30px;letter-spacing:.2em;color:var(--rust);text-transform:uppercase;margin:6px 0 18px}
 .chk .it{display:flex;align-items:center;font-size:46px;line-height:1.5}
+.fs .chk{display:inline-block;text-align:left}
+.fs .chk .ttl{font-size:38px;text-align:center}
+.fs .chk .it{font-size:72px}
+.fs .chk .ft{font-size:60px}
+.fs .chk .n{width:58px;height:58px;font-size:34px;margin-right:26px}
+.fs .chk .ttl{margin:10px 0 30px}
 .chk .n{width:38px;height:38px;border-radius:50%;background:var(--rust);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;margin-right:18px;flex:none}
 .chk .ck{color:var(--rust);margin-left:14px;display:inline-block}
 .chk .ft{font-style:italic;color:var(--rust);font-size:44px;text-align:center;margin-top:14px}
@@ -261,10 +269,10 @@ window.renderFrame=function(t){
   let f=fsNow?1:0;if(fsNow!==fsPrev){const p=eIO((t-P.pg.at)/T.fs);f=fsNow?p:1-p}
   // in fullscreen the card keeps its last normal height as the morph's start/end point
   const hN2=fsNow?(tw.h??nat):tweenH(nat,t);
-  const top=Math.max(40,NORMAL.cy-hN2/2);
+  const top=L.cardTop!=null?L.cardTop:Math.max(40,NORMAL.cy-hN2/2);
   const x=lerp(NORMAL.x,0,f),w=lerp(NORMAL.w,1080,f),y=lerp(top,0,f),hh=lerp(hN2,1920,f),r=lerp(NORMAL.r,0,f);
   // card pop-in at very start, fade at end
-  const pin=eOut((t-pages[0].pg.at)/.35),pout=1-clamp((t-(L.end-.3))/.3);
+  const pin=L.popIn===false?1:eOut((t-pages[0].pg.at)/.35),pout=1-clamp((t-(L.end-.3))/.3);
   S(card,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:w.toFixed(1)+'px',height:hh.toFixed(1)+'px',borderRadius:r.toFixed(1)+'px',
     opacity:(pin*pout).toFixed(3),transform:`scale(${lerp(.96,1,pin).toFixed(3)})`});
   // when the card is transitioning to/from fullscreen, hide content during the morph

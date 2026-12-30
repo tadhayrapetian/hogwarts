@@ -37,11 +37,11 @@ function frame(t) {
   const lesson = JSON.parse(fs.readFileSync(lessonPath, 'utf8'));
   const { segs } = prep(lesson);
   const s = segs.find((x) => t >= x.start && t < x.end) ?? segs[segs.length - 1];
-  const src = s.in + Math.max(0, t - s.start);
+  const src = s.kind === 'hold' ? s.at : s.in + Math.max(0, t - s.start);
   const out = path.join(work, 'frames', `${path.basename(s.src)}_${src.toFixed(1)}.jpg`);
   if (!fs.existsSync(out)) {
     const cover = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H}`;
-    const vf = s.kind === 'talk' ? `${cover},scale=540:960`
+    const vf = s.kind !== 'clip' ? `${cover},scale=540:960`
       : `split[a][b];[a]${cover},gblur=sigma=45,eq=brightness=-0.20:saturation=0.85[bg];[b]scale=1000:-2[fg];[bg][fg]overlay=40:352,scale=540:960`;
     spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', src.toFixed(2), '-i', s.src, '-frames:v', '1', '-filter_complex', vf, '-q:v', '4', out]);
   }

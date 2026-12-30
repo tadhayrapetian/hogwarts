@@ -1,0 +1,482 @@
+{
+ "talk": "clip.mp4",
+ "transcript": "tr.json",
+ "output": "kendall-reel.mp4",
+ "steps": 4,
+ "cardTop": 1150,
+ "timeline": [
+  {
+   "talk": [
+    0
+   ]
+  },
+  {
+   "hold": 46.0,
+   "dur": 6.0
+  }
+ ],
+ "end": 52.95,
+ "pages": [
+  {
+   "at": 0.0,
+   "step": 1,
+   "title": "The advice",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[REAL ENGLISH]] from a real interview",
+     "at": 0.0,
+     "stagger": 0.04
+    },
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "I do a lot of like\n**inner child work**",
+     "at": 0.4,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[VOCAB]] inner child = the child inside you",
+     "at": 2.7,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 3.4,
+   "step": 1,
+   "title": "The advice",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "with my **therapist**",
+     "at": 3.4,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[SAY IT]] /ˈθer·ə·pɪst/ — TH, stress on THER",
+     "at": 4.0,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 4.85,
+   "step": 1,
+   "title": "The advice",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and she was like,\n“Why don't you find like\na photo of yourself",
+     "at": 4.85,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[GRAMMAR]] *Why don't you…?* = advice",
+     "at": 5.6,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 7.1,
+   "step": 1,
+   "title": "The advice",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and put it on your\nbathroom **mirror**",
+     "at": 7.1,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[SAY IT]] mirror /ˈmɪr·ər/ — two syllables: MIR-ror",
+     "at": 8.6,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 9.1,
+   "step": 1,
+   "title": "The advice",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "so that every morning,\nevery night, every day",
+     "at": 9.1,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[GRAMMAR]] *so that* + sentence = the purpose",
+     "at": 9.7,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 11.9,
+   "step": 1,
+   "title": "The advice",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "when you walk into\nyour bathroom,\nyou're looking at her",
+     "at": 11.9,
+     "sync": true
+    }
+   ]
+  },
+  {
+   "at": 14.15,
+   "step": 1,
+   "title": "The advice",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and you're remembering that\nif you're ever\n**being mean to yourself**,",
+     "at": 14.15,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[VOCAB]] be mean = be unkind",
+     "at": 15.6,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 16.15,
+   "step": 1,
+   "title": "The advice",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "you're talking about her.”",
+     "at": 16.15,
+     "sync": true
+    }
+   ]
+  },
+  {
+   "at": 17.8,
+   "step": 2,
+   "title": "The photo",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "And I was looking through\nold photo books",
+     "at": 17.8,
+     "sync": true
+    }
+   ]
+  },
+  {
+   "at": 19.65,
+   "step": 2,
+   "title": "The photo",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and I **flipped to** a page",
+     "at": 19.65,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[VOCAB]] flip to a page — turn quickly to it",
+     "at": 20.2,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 20.6,
+   "step": 2,
+   "title": "The photo",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and there was a photo\nI'd never seen\nof myself, ever.",
+     "at": 20.6,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[GRAMMAR]] *I'd never seen* = past perfect",
+     "at": 21.8,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 23.1,
+   "step": 2,
+   "title": "The photo",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "And it was just me\nas a little girl with a **bow**\nin my hair and a dress on",
+     "at": 23.1,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[SAY IT]] bow /boʊ/ — rhymes with “go”",
+     "at": 25.6,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 26.9,
+   "step": 2,
+   "title": "The photo",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and a little alien tattoo\nor something right here",
+     "at": 26.9,
+     "sync": true
+    }
+   ]
+  },
+  {
+   "at": 29.5,
+   "step": 2,
+   "title": "The photo",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and I have this big\n**cheesy smile** on my face",
+     "at": 29.5,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[VOCAB]] cheesy smile = big, silly smile",
+     "at": 31.4,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 32.35,
+   "step": 2,
+   "title": "The photo",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and I was like,\n“That's the photo.”",
+     "at": 32.35,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[GRAMMAR]] *I was like* = I said / I thought",
+     "at": 32.7,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 33.7,
+   "step": 3,
+   "title": "The mirror",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "So I **pasted** it\non my bathroom mirror\nand I talked to her",
+     "at": 33.7,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[SAY IT]] pasted /ˈpeɪs·tɪd/ — after t, -ed = /ɪd/",
+     "at": 34.3,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 37.4,
+   "step": 3,
+   "title": "The mirror",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and I'm always like,\nif I'm ever looking\nin the mirror",
+     "at": 37.4,
+     "sync": true
+    }
+   ]
+  },
+  {
+   "at": 39.8,
+   "step": 3,
+   "title": "The mirror",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "and being **negative\ntowards myself**\nor anything,",
+     "at": 39.8,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[VOCAB]] negative towards = unkind to",
+     "at": 40.6,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 41.9,
+   "step": 3,
+   "title": "The mirror",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "I always look\nright over to her\nand I'm like,",
+     "at": 41.9,
+     "sync": true
+    }
+   ]
+  },
+  {
+   "at": 43.8,
+   "step": 3,
+   "title": "The mirror",
+   "blocks": [
+    {
+     "kind": "text",
+     "size": "sub",
+     "text": "“**She's dope**,\nand I love her.”",
+     "at": 43.8,
+     "sync": true
+    },
+    {
+     "kind": "text",
+     "size": "xs",
+     "italic": true,
+     "muted": true,
+     "text": "[[SLANG]] dope = really cool",
+     "at": 44.6,
+     "stagger": 0.04
+    }
+   ]
+  },
+  {
+   "at": 45.9,
+   "step": 4,
+   "title": "Your turn",
+   "blocks": [
+    {
+     "kind": "checklist",
+     "title": "Did you catch these?",
+     "at": 46.2,
+     "items": [
+      {
+       "text": "inner child work",
+       "at": 46.6,
+       "checkAt": 47.6
+      },
+      {
+       "text": "be mean to yourself",
+       "at": 46.8,
+       "checkAt": 48.2
+      },
+      {
+       "text": "flip to a page",
+       "at": 47.0,
+       "checkAt": 48.8
+      },
+      {
+       "text": "a cheesy smile",
+       "at": 47.2,
+       "checkAt": 49.4
+      },
+      {
+       "text": "she's dope",
+       "at": 47.4,
+       "checkAt": 50.0
+      }
+     ],
+     "footer": {
+      "text": "Use one in a comment!",
+      "at": 50.6
+     }
+    }
+   ],
+   "titleItalic": true,
+   "fullscreen": true
+  }
+ ],
+ "popIn": false
+}
