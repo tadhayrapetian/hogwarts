@@ -20,14 +20,14 @@
   {
    "at": 0.0,
    "step": 1,
-   "title": "The advice",
+   "title": "Խորհուրդը",
    "blocks": [
     {
      "kind": "text",
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[REAL ENGLISH]] from a real interview",
+     "text": "[[REAL ENGLISH]] իսկական հարցազրույցից",
      "at": 0.0,
      "stagger": 0.04
     },
@@ -43,7 +43,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[VOCAB]] inner child = the child inside you",
+     "text": "[[VOCAB]] inner child work — աշխատանք ներքին երեխայի հետ",
      "at": 2.7,
      "stagger": 0.04
     }
@@ -52,7 +52,7 @@
   {
    "at": 3.4,
    "step": 1,
-   "title": "The advice",
+   "title": "Խորհուրդը",
    "blocks": [
     {
      "kind": "text",
@@ -66,7 +66,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[SAY IT]] /ˈθer·ə·pɪst/ — TH, stress on THER",
+     "text": "[[SAY IT]] /ˈθer·ə·pɪst/ — թերապևտ",
      "at": 4.0,
      "stagger": 0.04
     }
@@ -75,7 +75,7 @@
   {
    "at": 4.85,
    "step": 1,
-   "title": "The advice",
+   "title": "Խորհուրդը",
    "blocks": [
     {
      "kind": "text",
@@ -89,7 +89,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[GRAMMAR]] *Why don't you…?* = advice",
+     "text": "[[GRAMMAR]] *Why don't you…?* — խորհուրդ՝ «Իսկ ինչո՞ւ չես…»",
      "at": 5.6,
      "stagger": 0.04
     }
@@ -98,7 +98,7 @@
   {
    "at": 7.1,
    "step": 1,
-   "title": "The advice",
+   "title": "Խորհուրդը",
    "blocks": [
     {
      "kind": "text",
@@ -112,7 +112,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[SAY IT]] mirror /ˈmɪr·ər/ — two syllables: MIR-ror",
+     "text": "[[SAY IT]] mirror /ˈmɪr·ər/ — հայելի · երկու վանկ",
      "at": 8.6,
      "stagger": 0.04
     }
@@ -121,7 +121,7 @@
   {
    "at": 9.1,
    "step": 1,
-   "title": "The advice",
+   "title": "Խորհուրդը",
    "blocks": [
     {
      "kind": "text",
@@ -135,7 +135,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[GRAMMAR]] *so that* + sentence = the purpose",
+     "text": "[[GRAMMAR]] *so that* — որպեսզի (նպատակ)",
      "at": 9.7,
      "stagger": 0.04
     }
@@ -144,7 +144,7 @@
   {
    "at": 11.9,
    "step": 1,
-   "title": "The advice",
+   "title": "Խորհուրդը",
    "blocks": [
     {
      "kind": "text",
@@ -158,7 +158,7 @@
   {
    "at": 14.15,
    "step": 1,
-   "title": "The advice",
+   "title": "Խորհուրդը",
    "blocks": [
     {
      "kind": "text",
@@ -172,7 +172,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[VOCAB]] be mean = be unkind",
+     "text": "[[VOCAB]] be mean to yourself — դաժան լինել քո հանդեպ",
      "at": 15.6,
      "stagger": 0.04
     }
@@ -181,7 +181,7 @@
   {
    "at": 16.15,
    "step": 1,
-   "title": "The advice",
+   "title": "Խորհուրդը",
    "blocks": [
     {
      "kind": "text",
@@ -195,7 +195,7 @@
   {
    "at": 17.8,
    "step": 2,
-   "title": "The photo",
+   "title": "Լուսանկարը",
    "blocks": [
     {
      "kind": "text",
@@ -209,7 +209,7 @@
   {
    "at": 19.65,
    "step": 2,
-   "title": "The photo",
+   "title": "Լուսանկարը",
    "blocks": [
     {
      "kind": "text",
@@ -223,7 +223,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[VOCAB]] flip to a page — turn quickly to it",
+     "text": "[[VOCAB]] flip to a page — թերթել ու բացել էջը",
      "at": 20.2,
      "stagger": 0.04
     }
@@ -232,7 +232,7 @@
   {
    "at": 20.6,
    "step": 2,
-   "title": "The photo",
+   "title": "Լուսանկարը",
    "blocks": [
     {
      "kind": "text",
@@ -246,7 +246,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[GRAMMAR]] *I'd never seen* = past perfect",
+     "text": "[[GRAMMAR]] *I'd never seen* — Past Perfect՝ մինչ այդ երբեք չէի տեսել",
      "at": 21.8,
      "stagger": 0.04
     }
@@ -255,7 +255,7 @@
   {
    "at": 23.1,
    "step": 2,
-   "title": "The photo",
+   "title": "Լուսանկարը",
    "blocks": [
     {
      "kind": "text",
@@ -269,7 +269,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[SAY IT]] bow /boʊ/ — rhymes with “go”",
+     "text": "[[SAY IT]] bow /boʊ/ — ժապավեն · կարդացվում է «բոու»",
      "at": 25.6,
      "stagger": 0.04
     }
@@ -278,7 +278,7 @@
   {
    "at": 26.9,
    "step": 2,
-   "title": "The photo",
+   "title": "Լուսանկարը",
    "blocks": [
     {
      "kind": "text",
@@ -292,7 +292,7 @@
   {
    "at": 29.5,
    "step": 2,
-   "title": "The photo",
+   "title": "Լուսանկարը",
    "blocks": [
     {
      "kind": "text",
@@ -306,7 +306,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[VOCAB]] cheesy smile = big, silly smile",
+     "text": "[[VOCAB]] cheesy smile — լայն, միամիտ ժպիտ",
      "at": 31.4,
      "stagger": 0.04
     }
@@ -315,7 +315,7 @@
   {
    "at": 32.35,
    "step": 2,
-   "title": "The photo",
+   "title": "Լուսանկարը",
    "blocks": [
     {
      "kind": "text",
@@ -329,7 +329,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[GRAMMAR]] *I was like* = I said / I thought",
+     "text": "[[GRAMMAR]] *I was like* — ասացի / մտածեցի",
      "at": 32.7,
      "stagger": 0.04
     }
@@ -338,7 +338,7 @@
   {
    "at": 33.7,
    "step": 3,
-   "title": "The mirror",
+   "title": "Հայելին",
    "blocks": [
     {
      "kind": "text",
@@ -352,7 +352,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[SAY IT]] pasted /ˈpeɪs·tɪd/ — after t, -ed = /ɪd/",
+     "text": "[[SAY IT]] pasted /ˈpeɪstɪd/ — կպցրեցի",
      "at": 34.3,
      "stagger": 0.04
     }
@@ -361,7 +361,7 @@
   {
    "at": 37.4,
    "step": 3,
-   "title": "The mirror",
+   "title": "Հայելին",
    "blocks": [
     {
      "kind": "text",
@@ -375,7 +375,7 @@
   {
    "at": 39.8,
    "step": 3,
-   "title": "The mirror",
+   "title": "Հայելին",
    "blocks": [
     {
      "kind": "text",
@@ -389,7 +389,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[VOCAB]] negative towards = unkind to",
+     "text": "[[VOCAB]] negative towards — բացասական … հանդեպ",
      "at": 40.6,
      "stagger": 0.04
     }
@@ -398,7 +398,7 @@
   {
    "at": 41.9,
    "step": 3,
-   "title": "The mirror",
+   "title": "Հայելին",
    "blocks": [
     {
      "kind": "text",
@@ -412,7 +412,7 @@
   {
    "at": 43.8,
    "step": 3,
-   "title": "The mirror",
+   "title": "Հայելին",
    "blocks": [
     {
      "kind": "text",
@@ -426,7 +426,7 @@
      "size": "xs",
      "italic": true,
      "muted": true,
-     "text": "[[SLANG]] dope = really cool",
+     "text": "[[SLANG]] dope — հիանալի, շատ լավ",
      "at": 44.6,
      "stagger": 0.04
     }
@@ -435,41 +435,41 @@
   {
    "at": 45.9,
    "step": 4,
-   "title": "Your turn",
+   "title": "Քո հերթն է",
    "blocks": [
     {
      "kind": "checklist",
-     "title": "Did you catch these?",
+     "title": "Հիշո՞ւմ ես այս բառերը",
      "at": 46.2,
      "items": [
       {
-       "text": "inner child work",
+       "text": "inner child — ներքին երեխա",
        "at": 46.6,
        "checkAt": 47.6
       },
       {
-       "text": "be mean to yourself",
+       "text": "be mean — դաժան լինել",
        "at": 46.8,
        "checkAt": 48.2
       },
       {
-       "text": "flip to a page",
+       "text": "flip to a page — բացել էջը",
        "at": 47.0,
        "checkAt": 48.8
       },
       {
-       "text": "a cheesy smile",
+       "text": "cheesy smile — միամիտ ժպիտ",
        "at": 47.2,
        "checkAt": 49.4
       },
       {
-       "text": "she's dope",
+       "text": "she's dope — նա հիանալի է",
        "at": 47.4,
        "checkAt": 50.0
       }
      ],
      "footer": {
-      "text": "Use one in a comment!",
+      "text": "Գրիր մեկը մեկնաբանություններում",
       "at": 50.6
      }
     }
@@ -478,5 +478,10 @@
    "fullscreen": true
   }
  ],
- "popIn": false
+ "popIn": false,
+ "theme": {
+  "rust": "#4E6789",
+  "rust-soft": "#A6B5CA",
+  "peach": "#CAD7E8"
+ }
 }

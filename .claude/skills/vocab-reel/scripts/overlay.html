@@ -76,8 +76,8 @@ body{font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiase
 .chk .it{display:flex;align-items:center;font-size:46px;line-height:1.5}
 .fs .chk{display:inline-block;text-align:left}
 .fs .chk .ttl{font-size:38px;text-align:center}
-.fs .chk .it{font-size:72px}
-.fs .chk .ft{font-size:60px}
+.fs .chk .it{font-size:54px}
+.fs .chk .ft{font-size:48px}
 .fs .chk .n{width:58px;height:58px;font-size:34px;margin-right:26px}
 .fs .chk .ttl{margin:10px 0 30px}
 .chk .n{width:38px;height:38px;border-radius:50%;background:var(--rust);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;margin-right:18px;flex:none}
@@ -281,7 +281,8 @@ window.renderFrame=function(t){
 };
 
 window.setup=async function(lesson){
-  L=lesson;card=document.getElementById('card');clipEl=document.getElementById('clip');
+  L=lesson;card=document.getElementById('card');
+  for(const [k,v] of Object.entries(L.theme||{}))document.documentElement.style.setProperty('--'+k,v);clipEl=document.getElementById('clip');
   card.innerHTML='';clipEl._c=null;tw={h:null,from:0,to:0,start:0}; // allow re-setup (editor preview)
   pages=[];L.pages.forEach((pg,i)=>pages.push(buildPage(pg,i)));
   await document.fonts.ready;

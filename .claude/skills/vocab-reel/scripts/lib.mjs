@@ -105,6 +105,7 @@ export function prepare(lessonIn, baseDir, { imageUrl } = {}) {
     end: lesson.end != null ? mapT(lesson.end) : total,
     cardTop: lesson.cardTop,
     popIn: lesson.popIn,
+    theme: lesson.theme,
     pages,
     clips: segs.filter((s) => s.kind === 'clip').map((s) => ({ start: s.start, end: s.end, label: s.label, caption: s.caption, highlightAt: s.highlightAt })),
   };
