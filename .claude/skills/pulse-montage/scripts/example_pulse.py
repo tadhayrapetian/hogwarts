@@ -1,0 +1,25 @@
+"""Full example on a podcast clip with captions burned into the source.
+python3 example_pulse.py clip.mp4 words.json output.mp4   (times come from the transcript; `after` only picks which occurrence)"""
+import sys; from pulse import *
+p = Pulse(sys.argv[1], sys.argv[2], hold=5.0, hold_at=46.0, cover_y=1268)
+p.captions()
+p.section(.35, '01', 'ԽՈՐՀՈՒՐԴԸ', 'Real English · Kendall Jenner', intro=True)
+p.key('inner child work', 'ներքին երեխայի հետ աշխատանք', big='inner child')
+p.stress('therapist', ['the', 'ra', 'pist'], 0, '/ˈθɛr·ə·pɪst/', 'թերապևտ · շեշտը՝ *1-ին վանկին*')
+p.key("why don't you", 'խորհուրդ՝ *«Իսկ ինչո՞ւ չես…»*', big="why don't you…?")
+p.stress('mirror', ['mir', 'ror'], 0, '/ˈmɪr·ər/', 'հայելի')
+p.key('so that', '*որպեսզի* · նպատակ')
+p.key('mean to yourself', 'դաժան լինել քո հանդեպ', big='be mean to yourself')
+p.section(17.55, '02', 'ԼՈՒՍԱՆԿԱՐԸ', 'The photo')
+p.key('flipped to a page', 'թերթել ու բացել էջը', big='flip to a page')
+p.key("I'd never seen", 'Past Perfect՝ *երբեք չէի տեսել*')
+p.stress('bow', ['bow'], 0, '/boʊ/  ≠  /baʊ/', 'ժապավեն · կարդա *«բոու»*')
+p.key('cheesy smile', 'լայն, միամիտ ժպիտ')
+p.key('I was like', '= *ասացի / մտածեցի*', after=32)
+p.section(33.62, '03', 'ՀԱՅԵԼԻՆ', 'The mirror')
+p.stress('pasted', ['pas', 'ted'], 0, '/ˈpeɪs·tɪd/', 'կպցրեցի · -ed = */ɪd/*')
+p.key('negative towards', 'բացասական … *հանդեպ*')
+p.key("she's dope", 'սլենգ՝ *նա հիանալի է*')
+p.recap('Հիշիր այս 5-ը', [('inner child', 'ներքին երեխա'), ('be mean to yourself', 'դաժան լինել քո հանդեպ'), ('flip to a page', 'բացել էջը'),
+                          ('a cheesy smile', 'միամիտ ժպիտ'), ("she's dope", 'նա հիանալի է')], 'Գրիր մեկը մեկնաբանություններում')
+p.build(sys.argv[3])
