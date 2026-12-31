@@ -20,13 +20,14 @@ def norm(s): return re.sub(r"[^\w']", '', unicodedata.normalize('NFC', s.lower()
 
 
 class Pulse:
-    def __init__(s, src, transcript, talk_end=None, hold=5.0, hold_at=None, cover_y=1268, pill_min=860, work='pulse_work', theme=None, hy_pos='under', fonts=None):
+    def __init__(s, src, transcript, talk_end=None, hold=5.0, hold_at=None, cover_y=1268, pill_min=860, work='pulse_work', theme=None, hy_pos='under', fonts=None, card=True):
         """src = clip; transcript = words json (vocab-reel/scripts/transcribe.py); hold = blurred freeze at the end (s);
         cover_y = centre line of the caption pill (put it on captions burned into the source to hide them)"""
         s.src, s.w, s.cy, s.pill_min = os.path.abspath(src), os.path.abspath(work), cover_y, pill_min
         s.th = {**THEME, **(theme or {})}
         # hy_pos: 'under' = translation right under the big word (default), 'above' = tag above it
         # fonts: {'hy_big': 'Contrast.otf', 'hy_text': 'MontserratArm.ttf'} — Armenian display font for titles, text font for translations
+        s.card = card  # key words + translation as their own full-screen frame on a blurred, tinted copy of the shot
         s.hy_pos, s.fonts = hy_pos, {k: os.path.abspath(v) for k, v in (fonts or {}).items()}
         dflt = os.path.join(HERE, '..', 'assets', 'fonts', 'TadArmenian-Contrast.otf')  # Tad's Armenian display font
         if 'hy_big' not in s.fonts and os.path.exists(dflt): s.fonts['hy_big'] = os.path.abspath(dflt)
@@ -93,6 +94,16 @@ class Pulse:
             body = (f'<div class="tag" style="margin-bottom:{gap}px">{md(hy)}</div>' if hy else '<div class="tag" style="visibility:hidden">.</div>') + f'<div class="bigbox">{inner}</div>{under}'
         else:  # word on top, its meaning right under it, then the waveform / IPA
             body = f'<div class="bigbox">{inner}</div>' + (f'{under}<div class="tagu">{tag}</div>' if stress else f'<div class="tagu">{tag}</div>{under}')
+        if s.card:
+            body = f'<div class="kbg"></div><div class="kin"><div class="bigbox">{inner}</div>' + (under if stress else '') + (f'<div class="kt">{md(hy)}</div>' if hy else '') + '</div>'
+            s.B.append(f'<div class="slot kc" id="{i}">{body}</div>')
+            s.j(f'tl.set("#{i}",{{opacity:1}},{at:.3f})'
+                f'.fromTo("#{i} .kbg",{{opacity:0}},{{opacity:1,duration:.16,ease:"power2.out"}},{at:.3f})'
+                f'.fromTo("#{i} .bigbox",{{opacity:0,scale:1.5,filter:"blur(14px)"}},{{opacity:1,scale:1,filter:"blur(0px)",duration:.2,ease:"power3.out"}},{at:.3f})'
+                f'.fromTo("#{i} .kt",{{opacity:0,y:24}},{{opacity:1,y:0,duration:.28,ease:"power3.out"}},{at + .14:.3f})'
+                f'.to("#{i} .kin",{{scale:1.04,duration:{max(.3, end - at):.3f},ease:"none"}},{at:.3f})'
+                f'.to("#{i}",{{opacity:0,duration:.18,ease:"power2.in"}},{end:.3f});')
+            return i
         s.B.append(f'<div class="slot" id="{i}" style="top:{top}px">{body}</div>')
         s.j(f'tl.set("#{i}",{{opacity:1,y:0,filter:"blur(0px)"}},{at:.3f})'
             f'.fromTo("#{i} .bigbox",{{opacity:0,scale:1.5,filter:"blur(14px)"}},{{opacity:1,scale:1,filter:"blur(0px)",duration:.18,ease:"power3.out"}},{at:.3f})'
@@ -101,7 +112,7 @@ class Pulse:
         return i
 
     def key(s, say, hy='', big=None, after=0, hold=2.0):
-        """a key phrase slams in big, its own waveform draws under it while it is said"""
+        """a key phrase slams in big with its Armenian meaning under it"""
         a, b = s.find(say, after); s.slots.append([a, b, hold, 'key', dict(say=say, hy=hy, big=big or say)])
 
     def stress(s, say, syl, stress, ipa, hy='', after=0, hold=2.2):
@@ -116,16 +127,8 @@ class Pulse:
             for sa in s.sect_at:
                 if a < sa - .3 < end: end = sa - .32
             if kind == 'key':
-                txt = o['big']; fs = int(min(168, 930 / max(1, .40 * len(txt))))
-                nb = 44; bars = ''
-                for k in range(nb):
-                    tt = a + (b - a) * k / (nb - 1); h = max(.1, s.loud(tt)) * 60
-                    bars += f'<rect x="{k * 18 + 2}" y="{32 - h / 2:.1f}" width="10" height="{h:.1f}" rx="5"/>'
-                under = f'<svg class="wave" viewBox="0 0 792 64">{bars}</svg>'
-                i = s._slot(a, end, o['hy'], f'<div class="big" style="font-size:{fs}px">{esc(txt)}</div>', under)
-                for k in range(nb):
-                    tt = a + (b - a) * k / (nb - 1)
-                    s.j(f'tl.fromTo("#{i} rect:nth-child({k + 1})",{{opacity:0,scaleY:.1,transformOrigin:"50% 50%"}},{{opacity:1,scaleY:1,duration:.12,ease:"power2.out"}},{tt:.3f});')
+                txt = o['big']; fs = int(min(210 if s.card else 168, 960 / max(1, .40 * len(txt))))
+                i = s._slot(a, end, o['hy'], f'<div class="big" style="font-size:{fs}px">{esc(txt)}</div>')
                 s._punch(a, 1.1); s.snd('ui_pop', a)
             else:
                 txt = ''.join(o['syl']); fs = int(min(176, 930 / max(1, .42 * len(txt))))
@@ -249,7 +252,9 @@ class Pulse:
 .tagu{{margin-top:6px;min-height:58px}}.tagu .tag{{margin:0;font-size:40px;padding:6px 22px 10px;background:rgba(42,28,21,.82)}}
 .bigbox{{height:182px;display:flex;align-items:flex-end;justify-content:center}}
 .big{{font-family:IS,NSA,serif;font-style:italic;color:var(--caramel);line-height:1;white-space:nowrap;text-shadow:0 6px 30px rgba(30,18,12,.55);letter-spacing:-.01em}}.syl{{display:inline-block;margin:0 .03em;color:var(--cream)}}
-.wave{{display:block;margin:12px auto 0;width:792px;height:64px}}.wave rect{{fill:var(--caramel)}}
+.kc{{top:0;height:1920px;z-index:1}}#pill,.ch{{z-index:2}}.kbg{{position:absolute;inset:0;backdrop-filter:blur(30px) saturate(.6) brightness(.6);-webkit-backdrop-filter:blur(30px) saturate(.6) brightness(.6);background:radial-gradient(90% 60% at 50% 40%,rgba(139,102,80,.35),rgba(42,28,21,.82))}}
+.kin{{position:absolute;left:0;width:1080px;top:640px;text-align:center}}.kc .bigbox{{height:auto}}.kc .big{{text-shadow:0 8px 40px rgba(20,12,8,.6)}}
+.kt{{display:inline-block;margin-top:34px;padding:0 60px;font-family:MS,{HYT}NA;font-weight:700;font-size:54px;line-height:1.3;color:var(--cream);max-width:960px}}.kt b{{color:var(--caramel);font-weight:800}}
 .ipa{{font-family:IT,"DejaVu Sans",sans-serif;font-size:50px;color:var(--cream);margin-top:12px;text-shadow:0 2px 14px rgba(30,18,12,.7)}}
 .sect{{position:absolute;inset:0;pointer-events:none}}.band{{position:absolute;left:0;width:1080px;background:var(--esp)}}.band.m{{background:var(--mocha)}}
 .st{{position:absolute;left:0;width:1080px;top:960px;transform:translateY(-50%);text-align:center;opacity:0}}.st .n{{font-family:IS;font-style:italic;color:var(--caramel);font-size:92px;line-height:1}}
