@@ -219,7 +219,7 @@ class Pulse:
 .st .l{{font-family:{HYB}NSA,ISR,serif;font-weight:700;font-size:104px;line-height:1.15;margin-top:4px}}.st .s{{font-family:MS,IT;font-weight:600;font-size:36px;color:rgba(246,236,223,.75);margin-top:16px;letter-spacing:.16em;text-transform:uppercase}}
 .rc{{position:absolute;inset:0;padding:380px 92px 0;opacity:0}}.rc .t{{font-family:{HYB}NSA,serif;font-weight:700;font-size:92px;color:var(--caramel);margin-bottom:44px}}
 .rc .it{{display:flex;align-items:baseline;margin:0 0 24px}}.rc .ck{{display:inline-block;width:60px;flex:none;font-weight:800;font-size:54px;color:var(--caramel)}}
-.rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:MS,{HYT}NA;font-size:38px;color:rgba(246,236,223,.75);margin-top:4px}}
+.rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:MS,{HYT}NA;font-weight:700;font-size:40px;color:rgba(246,236,223,.9);margin-top:6px}}
 .rc .cta{{display:inline-block;margin-top:40px;background:var(--caramel);color:var(--esp);font-family:MS,{HYT}NA,IT;font-weight:800;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}}''')
         nl = '\n'
         H = f'''<!doctype html><html><head><meta charset="utf-8"><script src="d/gsap.min.js"></script><style>{css}</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="{s.D:.3f}" data-fps="30">
