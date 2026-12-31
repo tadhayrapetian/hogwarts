@@ -167,27 +167,42 @@ class Pulse:
         s.j(f'tl.fromTo("#{i} .cta",{{opacity:0,scale:.6}},{{opacity:1,scale:1,duration:.4,ease:"back.out(1.8)"}},{t:.3f});')
         s.snd('ping_riser', t0)
 
-    def outro(s, photo=None, title='ՀԵՏԵՎԻՐ ԻՆՁ', sub='Այստեղ անգլերենն այնպիսին է,\nինչպիսին այն խոսում են կյանքում', foot='Պահպանիր և ուղարկիր մամայիդ', after=4.6):
-        """Tad's follow card (his own layout, in the brown palette): paper note with tape, round portrait, title, line, foot + heart.
-        Runs on the freeze `after` s past the end of speech; set hold >= after + 3."""
+    def outro(s, photo=None, title='ՀԱՎԱՆԵՑԻ՞Ր', sub='Հետևիր, որպեսզի բաց չթողնես նոր և\nօգտակար գրառումները', after=4.6):
+        """Tad's end card (his layout, brown palette): cream screen, round portrait, title, short line, follow line + heart,
+        four boxes Like / Comment / Share / Save that get "tapped" one by one. Runs on the freeze `after` s past speech; hold >= after + 4."""
         photo = photo or os.path.join(HERE, '..', 'assets', 'tad.png')
         t0 = s.T + after; i = s._id(); ext = os.path.splitext(photo)[1].lower().strip('.').replace('jpg', 'jpeg')
         src = f"data:image/{ext};base64,{base64.b64encode(open(photo, 'rb').read()).decode()}"
-        heart = '<svg class="ht" viewBox="0 0 24 22"><path d="M12 21.4 10.5 20C5.2 15.3 1.7 12.1 1.7 8.1 1.7 4.9 4.2 2.4 7.4 2.4c1.8 0 3.5.8 4.6 2.2 1.1-1.4 2.8-2.2 4.6-2.2 3.2 0 5.7 2.5 5.7 5.7 0 4-3.5 7.2-8.8 11.9z"/></svg>'
-        s.B.append(f'<div class="oc" id="{i}"><div class="pp2"></div><div class="pp"><div class="tape"></div><div class="ring"><img src="{src}"></div>'
-                   f'<div class="ti">{esc(title)}</div><div class="sb">{esc(sub).replace(chr(10), "<br>")}</div><div class="ln"></div><div class="ft">{esc(foot)}{heart}</div></div></div>')
-        s.j(f'tl.fromTo("#{i}",{{opacity:0}},{{opacity:1,duration:.25}},{t0:.3f})'
-            f'.fromTo("#{i} .pp2",{{y:-1500,rotation:-8}},{{y:0,rotation:-2.2,duration:.55,ease:"power3.out"}},{t0 + .05:.3f})'
-            f'.fromTo("#{i} .pp",{{y:-1500,rotation:6}},{{y:0,rotation:0,duration:.6,ease:"back.out(1.2)"}},{t0 + .12:.3f})'
-            f'.fromTo("#{i} .tape",{{scaleX:0,opacity:0}},{{scaleX:1,opacity:1,duration:.22,ease:"power2.out"}},{t0 + .62:.3f})'
-            f'.fromTo("#{i} .ring",{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.45,ease:"back.out(1.8)"}},{t0 + .55:.3f})'
-            f'.fromTo("#{i} .ti",{{y:40,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + .8:.3f})'
-            f'.fromTo("#{i} .sb",{{y:30,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + 1.0:.3f})'
-            f'.fromTo("#{i} .ln",{{scaleX:0}},{{scaleX:1,duration:.4,ease:"power2.out"}},{t0 + 1.15:.3f})'
-            f'.fromTo("#{i} .ft",{{y:20,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + 1.3:.3f})'
-            f'.fromTo("#{i} .ht",{{scale:0}},{{scale:1,duration:.4,ease:"back.out(3)"}},{t0 + 1.6:.3f})'
-            f'.to("#{i} .ht",{{scale:1.25,duration:.18,yoyo:true,repeat:5,ease:"sine.inOut"}},{t0 + 2.1:.3f});')
-        s.snd('woosh', t0 + .05); s.snd('click_single', t0 + .62); s.snd('ui_pop', t0 + 1.6)
+        ic = dict(
+            Like='<path d="M12 21.4 10.5 20C5.2 15.3 1.7 12.1 1.7 8.1 1.7 4.9 4.2 2.4 7.4 2.4c1.8 0 3.5.8 4.6 2.2 1.1-1.4 2.8-2.2 4.6-2.2 3.2 0 5.7 2.5 5.7 5.7 0 4-3.5 7.2-8.8 11.9z"/>',
+            Comment='<path d="M3 3h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-5 4v-4H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/>',
+            Share='<path d="M22 2 2 10.5l7.5 3L12.5 21z"/>',
+            Save='<path d="M6 2h12a1 1 0 0 1 1 1v19l-7-5-7 5V3a1 1 0 0 1 1-1z"/>')
+        heart = f'<svg class="ht" viewBox="0 0 24 22">{ic["Like"]}</svg>'
+        boxes = ''.join(f'<div class="bx"><svg class="ic" viewBox="0 0 24 24">{v}</svg><span>{k}</span></div>' for k, v in ic.items())
+        s.B.append(f'<div class="oc" id="{i}"><div class="bgc"></div><div class="in"><div class="ring"><svg class="rs" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/></svg><img src="{src}"></div>'
+                   f'<div class="ti">{"".join(f"<span>{esc(ch)}</span>" for ch in title)}</div><div class="ln"></div>'
+                   f'<div class="sb">{esc(sub).replace(chr(10), "<br>")} {heart}</div><div class="bxs">{boxes}</div></div></div>')
+        J = [f'tl.set(["#{i} .ti span","#{i} .sb","#{i} .bx","#{i} .ring img"],{{opacity:0}},0).set("#{i} .ln",{{scaleX:0}},0).set("#{i} .ht",{{scale:0}},0).set("#{i} .rs circle",{{strokeDashoffset:302}},0)',
+             f'.set("#{i}",{{opacity:1}},{t0:.3f})',
+             f'.fromTo("#{i}",{{clipPath:"circle(0% at 50% 34%)"}},{{clipPath:"circle(120% at 50% 34%)",duration:.6,ease:"power3.inOut"}},{t0:.3f})',
+             f'.fromTo("#{i} .ring img",{{scale:.2,opacity:0,rotation:-25}},{{scale:1,opacity:1,rotation:0,duration:.55,ease:"back.out(1.8)"}},{t0 + .35:.3f})',
+             f'.fromTo("#{i} .rs circle",{{strokeDashoffset:302}},{{strokeDashoffset:0,duration:.7,ease:"power2.inOut"}},{t0 + .45:.3f})',
+             f'.fromTo("#{i} .ti span",{{opacity:0,y:-90,scale:1.8,filter:"blur(10px)"}},{{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:.32,ease:"back.out(2.2)",stagger:.045}},{t0 + .8:.3f})',
+             f'.fromTo("#{i} .ln",{{scaleX:0}},{{scaleX:1,duration:.35,ease:"power3.out"}},{t0 + 1.3:.3f})',
+             f'.fromTo("#{i} .sb",{{opacity:0,y:30}},{{opacity:1,y:0,duration:.35,ease:"power3.out"}},{t0 + 1.4:.3f})',
+             f'.fromTo("#{i} .ht",{{scale:0}},{{scale:1,duration:.4,ease:"back.out(3)"}},{t0 + 1.7:.3f})',
+             f'.fromTo("#{i} .bx",{{opacity:0,y:120,rotation:(k)=>[-8,5,-4,7][k]}},{{opacity:1,y:0,rotation:0,duration:.45,ease:"back.out(1.6)",stagger:.09}},{t0 + 1.75:.3f})']
+        for k in range(4):  # each button gets tapped: press, icon bursts, box fills
+            t = t0 + 2.55 + k * .38
+            n = f'#{i} .bx:nth-child({k + 1})'
+            J.append(f'.to("{n}",{{scale:.9,duration:.08,ease:"power2.in"}},{t:.3f}).to("{n}",{{scale:1,backgroundColor:"rgba(139,102,80,.16)",borderColor:"var(--mocha)",duration:.3,ease:"back.out(3)"}},{t + .08:.3f})'
+                     f'.fromTo("{n} .ic",{{scale:1}},{{scale:1.45,duration:.14,yoyo:true,repeat:1,ease:"power2.out"}},{t + .05:.3f})')
+            s.snd('click_single', t)
+        J.append(f'.to("#{i} .ht",{{scale:1.3,duration:.18,yoyo:true,repeat:5,ease:"sine.inOut"}},{t0 + 4.2:.3f})'
+                 f'.to("#{i} .in",{{scale:1.03,duration:2.5,ease:"sine.inOut"}},{t0 + 1.8:.3f});')
+        s.j(''.join(J))
+        s.snd('woosh', t0); s.snd('ui_pop', t0 + .4); s.snd('ui_pop', t0 + 1.75)
 
     # ---------- build ----------
     def build(s, out, render=True):
@@ -242,15 +257,15 @@ class Pulse:
 .rc{{position:absolute;inset:0;padding:380px 92px 0;opacity:0}}.rc .t{{font-family:{HYB}NSA,serif;font-weight:700;font-size:92px;color:var(--caramel);margin-bottom:44px}}
 .rc .it{{display:flex;align-items:baseline;margin:0 0 24px}}.rc .ck{{display:inline-block;width:60px;flex:none;font-weight:800;font-size:54px;color:var(--caramel)}}
 .rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:MS,{HYT}NA;font-weight:700;font-size:40px;color:rgba(246,236,223,.9);margin-top:6px}}
-.oc{{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 80% at 50% 40%,#3a2a20,var(--esp));overflow:hidden}}.oc:before{{content:"";position:absolute;inset:0;opacity:.18;background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.4px),radial-gradient(rgba(0,0,0,.5) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}}
-.oc .pp,.oc .pp2{{position:absolute;left:110px;top:300px;width:860px;height:1200px;background:#F4ECE0;border-radius:4px;box-shadow:0 30px 70px rgba(0,0,0,.5)}}.oc .pp2{{left:96px;top:322px;background:#E6DCCD}}
-.oc .pp{{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:20px;background-image:radial-gradient(rgba(120,90,60,.10) 1.5px,transparent 2px);background-size:46px 46px}}
-.oc .tape{{position:absolute;top:-36px;left:300px;width:260px;height:70px;background:repeating-linear-gradient(-55deg,var(--mocha) 0 16px,var(--latte) 16px 30px);opacity:.92;box-shadow:0 4px 10px rgba(0,0,0,.25)}}
-.oc .ring{{margin-top:0;width:420px;height:420px;border-radius:50%;padding:8px;background:var(--mocha);box-shadow:0 0 0 10px #F4ECE0,0 0 0 13px var(--mocha)}}.oc img{{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}}
-.oc .ti{{margin-top:84px;white-space:nowrap;font-family:{HYB}NSA,serif;font-weight:900;font-size:86px;line-height:1;color:var(--mocha);letter-spacing:.01em}}
-.oc .sb{{margin-top:44px;font-family:NA,MS;font-weight:700;font-size:44px;line-height:1.45;color:var(--esp);text-align:center}}
-.oc .ln{{margin-top:40px;width:740px;height:2px;background:rgba(42,28,21,.25)}}
-.oc .ft{{margin-top:40px;font-family:NA,MS;font-weight:700;font-size:44px;color:var(--esp);display:flex;align-items:center;gap:16px}}.oc .ht{{width:50px;height:46px;fill:var(--mocha);flex:none}}
+.oc{{position:absolute;inset:0;opacity:0}}.oc .bgc{{position:absolute;inset:0;background:var(--paper,#EFE3D3);background-image:radial-gradient(rgba(110,80,55,.09) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.5px);background-size:6px 6px,9px 9px;background-position:0 0,2px 4px}}
+.oc .in{{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px}}
+.oc .ring{{position:relative;width:440px;height:440px}}.oc .rs{{position:absolute;inset:-14px;width:468px;height:468px;transform:rotate(-90deg)}}.oc .rs circle{{fill:none;stroke:var(--mocha);stroke-width:2.6;stroke-dasharray:302;stroke-linecap:round}}
+.oc .ring img{{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 8px #F6ECDF}}
+.oc .ti{{margin-top:80px;white-space:nowrap;font-family:{HYB}NSA,serif;font-weight:900;font-size:118px;line-height:1;color:var(--esp)}}.oc .ti span{{display:inline-block}}
+.oc .ln{{margin-top:40px;width:140px;height:5px;border-radius:3px;background:var(--mocha)}}
+.oc .sb{{margin-top:40px;font-family:NA,MS;font-weight:700;font-size:44px;line-height:1.45;color:var(--esp);text-align:center}}.oc .ht{{width:44px;height:40px;fill:var(--mocha);display:inline-block;vertical-align:-4px}}
+.oc .bxs{{margin-top:80px;display:flex;gap:18px}}.oc .bx{{width:225px;height:128px;border:2.5px solid rgba(42,28,21,.75);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}}
+.oc .bx .ic{{width:40px;height:40px;fill:var(--mocha)}}.oc .bx span{{font-family:IS,serif;font-style:italic;font-size:46px;line-height:1;color:var(--esp)}}
 .rc .cta{{display:inline-block;margin-top:40px;background:var(--caramel);color:var(--esp);font-family:MS,{HYT}NA,IT;font-weight:800;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}}''')
         nl = '\n'
         H = f'''<!doctype html><html><head><meta charset="utf-8"><script src="d/gsap.min.js"></script><style>{css}</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="{s.D:.3f}" data-fps="30">
