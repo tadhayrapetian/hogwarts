@@ -28,6 +28,8 @@ class Pulse:
         # hy_pos: 'under' = translation right under the big word (default), 'above' = tag above it
         # fonts: {'hy_big': 'Contrast.otf', 'hy_text': 'MontserratArm.ttf'} — Armenian display font for titles, text font for translations
         s.hy_pos, s.fonts = hy_pos, {k: os.path.abspath(v) for k, v in (fonts or {}).items()}
+        dflt = os.path.join(HERE, '..', 'assets', 'fonts', 'TadArmenian-Contrast.otf')  # Tad's Armenian display font
+        if 'hy_big' not in s.fonts and os.path.exists(dflt): s.fonts['hy_big'] = os.path.abspath(dflt)
         dur = float(sh('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', s.src, capture_output=True, text=True).stdout)
         s.T = min(talk_end or dur, dur); s.hold = hold; s.hold_at = hold_at if hold_at is not None else s.T - 1; s.D = s.T + hold
         s.TW = [dict(s=a, e=b, text=w.strip()) for seg in json.load(open(transcript)) for a, b, w in seg['w'] if a < s.T]
