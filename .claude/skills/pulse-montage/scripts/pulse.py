@@ -167,18 +167,27 @@ class Pulse:
         s.j(f'tl.fromTo("#{i} .cta",{{opacity:0,scale:.6}},{{opacity:1,scale:1,duration:.4,ease:"back.out(1.8)"}},{t:.3f});')
         s.snd('ping_riser', t0)
 
-    def outro(s, photo, handle, text='Բաժանորդագրվիր, որ ամեն օր անգլերեն սովորես', btn='Բաժանորդագրվել', after=4.6):
-        """End card on the freeze, `after` s past the end of speech (set hold >= after + 3): round photo, @handle, follow request, button."""
+    def outro(s, photo=None, title='ՀԵՏԵՎԻՐ ԻՆՁ', sub='Այստեղ անգլերենն այնպիսին է,\nինչպիսին այն խոսում են կյանքում', foot='Պահպանիր և ուղարկիր մամայիդ', after=4.6):
+        """Tad's follow card (his own layout, in the brown palette): paper note with tape, round portrait, title, line, foot + heart.
+        Runs on the freeze `after` s past the end of speech; set hold >= after + 3."""
+        photo = photo or os.path.join(HERE, '..', 'assets', 'tad.png')
         t0 = s.T + after; i = s._id(); ext = os.path.splitext(photo)[1].lower().strip('.').replace('jpg', 'jpeg')
         src = f"data:image/{ext};base64,{base64.b64encode(open(photo, 'rb').read()).decode()}"
-        s.B.append(f'<div class="oc" id="{i}"><div class="ring"><img src="{src}"></div><div class="h">{esc(handle)}</div><div class="m">{md(text)}</div><div class="b">{esc(btn)}<span class="pl">+</span></div></div>')
-        s.j(f'tl.fromTo("#{i}",{{opacity:0}},{{opacity:1,duration:.3,ease:"power2.out"}},{t0:.3f})'
-            f'.fromTo("#{i} .ring",{{scale:.4,opacity:0}},{{scale:1,opacity:1,duration:.5,ease:"back.out(1.7)"}},{t0 + .1:.3f})'
-            f'.fromTo("#{i} .h",{{y:30,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + .35:.3f})'
-            f'.fromTo("#{i} .m",{{y:30,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + .5:.3f})'
-            f'.fromTo("#{i} .b",{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.45,ease:"back.out(2)"}},{t0 + .75:.3f})'
-            f'.to("#{i} .b",{{scale:1.07,duration:.35,yoyo:true,repeat:3,ease:"sine.inOut"}},{t0 + 1.3:.3f});')
-        s.snd('woosh', t0); s.snd('ui_pop', t0 + .75)
+        heart = '<svg class="ht" viewBox="0 0 24 22"><path d="M12 21.4 10.5 20C5.2 15.3 1.7 12.1 1.7 8.1 1.7 4.9 4.2 2.4 7.4 2.4c1.8 0 3.5.8 4.6 2.2 1.1-1.4 2.8-2.2 4.6-2.2 3.2 0 5.7 2.5 5.7 5.7 0 4-3.5 7.2-8.8 11.9z"/></svg>'
+        s.B.append(f'<div class="oc" id="{i}"><div class="pp2"></div><div class="pp"><div class="tape"></div><div class="ring"><img src="{src}"></div>'
+                   f'<div class="ti">{esc(title)}</div><div class="sb">{esc(sub).replace(chr(10), "<br>")}</div><div class="ln"></div><div class="ft">{esc(foot)}{heart}</div></div></div>')
+        s.j(f'tl.fromTo("#{i}",{{opacity:0}},{{opacity:1,duration:.25}},{t0:.3f})'
+            f'.fromTo("#{i} .pp2",{{y:-1500,rotation:-8}},{{y:0,rotation:-2.2,duration:.55,ease:"power3.out"}},{t0 + .05:.3f})'
+            f'.fromTo("#{i} .pp",{{y:-1500,rotation:6}},{{y:0,rotation:0,duration:.6,ease:"back.out(1.2)"}},{t0 + .12:.3f})'
+            f'.fromTo("#{i} .tape",{{scaleX:0,opacity:0}},{{scaleX:1,opacity:1,duration:.22,ease:"power2.out"}},{t0 + .62:.3f})'
+            f'.fromTo("#{i} .ring",{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.45,ease:"back.out(1.8)"}},{t0 + .55:.3f})'
+            f'.fromTo("#{i} .ti",{{y:40,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + .8:.3f})'
+            f'.fromTo("#{i} .sb",{{y:30,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + 1.0:.3f})'
+            f'.fromTo("#{i} .ln",{{scaleX:0}},{{scaleX:1,duration:.4,ease:"power2.out"}},{t0 + 1.15:.3f})'
+            f'.fromTo("#{i} .ft",{{y:20,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + 1.3:.3f})'
+            f'.fromTo("#{i} .ht",{{scale:0}},{{scale:1,duration:.4,ease:"back.out(3)"}},{t0 + 1.6:.3f})'
+            f'.to("#{i} .ht",{{scale:1.25,duration:.18,yoyo:true,repeat:5,ease:"sine.inOut"}},{t0 + 2.1:.3f});')
+        s.snd('woosh', t0 + .05); s.snd('click_single', t0 + .62); s.snd('ui_pop', t0 + 1.6)
 
     # ---------- build ----------
     def build(s, out, render=True):
@@ -233,10 +242,15 @@ class Pulse:
 .rc{{position:absolute;inset:0;padding:380px 92px 0;opacity:0}}.rc .t{{font-family:{HYB}NSA,serif;font-weight:700;font-size:92px;color:var(--caramel);margin-bottom:44px}}
 .rc .it{{display:flex;align-items:baseline;margin:0 0 24px}}.rc .ck{{display:inline-block;width:60px;flex:none;font-weight:800;font-size:54px;color:var(--caramel)}}
 .rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:MS,{HYT}NA;font-weight:700;font-size:40px;color:rgba(246,236,223,.9);margin-top:6px}}
-.oc{{position:absolute;inset:0;background:var(--esp);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;text-align:center;padding:0 90px}}
-.oc .ring{{width:420px;height:420px;border-radius:50%;padding:10px;background:linear-gradient(135deg,var(--caramel),var(--mocha));box-shadow:0 30px 80px rgba(0,0,0,.45)}}.oc img{{width:100%;height:100%;border-radius:50%;object-fit:cover;border:8px solid var(--esp)}}
-.oc .h{{margin-top:48px;font-family:MS,IT;font-weight:800;font-size:58px;color:var(--cream)}}.oc .m{{margin-top:22px;font-family:{HYB}NSA,serif;font-size:62px;line-height:1.2;color:var(--caramel)}}.oc .m b{{color:var(--cream)}}
-.oc .b{{margin-top:56px;background:var(--caramel);color:var(--esp);font-family:MS,{HYT}NA;font-weight:800;font-size:44px;padding:22px 52px 26px;border-radius:70px;display:inline-flex;gap:18px;align-items:center}}.oc .pl{{font-size:56px;line-height:0}}
+.oc{{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 80% at 50% 40%,#3a2a20,var(--esp));overflow:hidden}}.oc:before{{content:"";position:absolute;inset:0;opacity:.18;background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.4px),radial-gradient(rgba(0,0,0,.5) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}}
+.oc .pp,.oc .pp2{{position:absolute;left:110px;top:300px;width:860px;height:1200px;background:#F4ECE0;border-radius:4px;box-shadow:0 30px 70px rgba(0,0,0,.5)}}.oc .pp2{{left:96px;top:322px;background:#E6DCCD}}
+.oc .pp{{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:20px;background-image:radial-gradient(rgba(120,90,60,.10) 1.5px,transparent 2px);background-size:46px 46px}}
+.oc .tape{{position:absolute;top:-36px;left:300px;width:260px;height:70px;background:repeating-linear-gradient(-55deg,var(--mocha) 0 16px,var(--latte) 16px 30px);opacity:.92;box-shadow:0 4px 10px rgba(0,0,0,.25)}}
+.oc .ring{{margin-top:0;width:420px;height:420px;border-radius:50%;padding:8px;background:var(--mocha);box-shadow:0 0 0 10px #F4ECE0,0 0 0 13px var(--mocha)}}.oc img{{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}}
+.oc .ti{{margin-top:84px;white-space:nowrap;font-family:{HYB}NSA,serif;font-weight:900;font-size:86px;line-height:1;color:var(--mocha);letter-spacing:.01em}}
+.oc .sb{{margin-top:44px;font-family:NA,MS;font-weight:700;font-size:44px;line-height:1.45;color:var(--esp);text-align:center}}
+.oc .ln{{margin-top:40px;width:740px;height:2px;background:rgba(42,28,21,.25)}}
+.oc .ft{{margin-top:40px;font-family:NA,MS;font-weight:700;font-size:44px;color:var(--esp);display:flex;align-items:center;gap:16px}}.oc .ht{{width:50px;height:46px;fill:var(--mocha);flex:none}}
 .rc .cta{{display:inline-block;margin-top:40px;background:var(--caramel);color:var(--esp);font-family:MS,{HYT}NA,IT;font-weight:800;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}}''')
         nl = '\n'
         H = f'''<!doctype html><html><head><meta charset="utf-8"><script src="d/gsap.min.js"></script><style>{css}</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="{s.D:.3f}" data-fps="30">
