@@ -20,11 +20,14 @@ def norm(s): return re.sub(r"[^\w']", '', unicodedata.normalize('NFC', s.lower()
 
 
 class Pulse:
-    def __init__(s, src, transcript, talk_end=None, hold=5.0, hold_at=None, cover_y=1268, pill_min=860, work='pulse_work', theme=None):
+    def __init__(s, src, transcript, talk_end=None, hold=5.0, hold_at=None, cover_y=1268, pill_min=860, work='pulse_work', theme=None, hy_pos='under', fonts=None):
         """src = clip; transcript = words json (vocab-reel/scripts/transcribe.py); hold = blurred freeze at the end (s);
         cover_y = centre line of the caption pill (put it on captions burned into the source to hide them)"""
         s.src, s.w, s.cy, s.pill_min = os.path.abspath(src), os.path.abspath(work), cover_y, pill_min
         s.th = {**THEME, **(theme or {})}
+        # hy_pos: 'under' = translation right under the big word (default), 'above' = tag above it
+        # fonts: {'hy_big': 'Contrast.otf', 'hy_text': 'MontserratArm.ttf'} — Armenian display font for titles, text font for translations
+        s.hy_pos, s.fonts = hy_pos, {k: os.path.abspath(v) for k, v in (fonts or {}).items()}
         dur = float(sh('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', s.src, capture_output=True, text=True).stdout)
         s.T = min(talk_end or dur, dur); s.hold = hold; s.hold_at = hold_at if hold_at is not None else s.T - 1; s.D = s.T + hold
         s.TW = [dict(s=a, e=b, text=w.strip()) for seg in json.load(open(transcript)) for a, b, w in seg['w'] if a < s.T]
@@ -81,13 +84,17 @@ class Pulse:
         s.j(f'tl.to("#Z",{{scale:{z},duration:.09,ease:"power2.out"}},{t:.3f}).to("#Z",{{scale:1,duration:1.4,ease:"power2.out"}},{t + .09:.3f});')
         s.j(f'tl.fromTo("#F",{{opacity:.26}},{{opacity:0,duration:.16,ease:"power1.out"}},{t:.3f});')
 
-    def _slot(s, at, end, hy, inner, under='', gap=6):
-        i = s._id(); top = s.cy - 405
-        s.B.append(f'<div class="slot" id="{i}" style="top:{top}px">' + (f'<div class="tag" style="margin-bottom:{gap}px">{md(hy)}</div>' if hy else '<div class="tag" style="visibility:hidden">.</div>')
-                   + f'<div class="bigbox">{inner}</div>{under}</div>')
+    def _slot(s, at, end, hy, inner, under='', gap=6, stress=False):
+        i = s._id(); top = s.cy - (405 if s.hy_pos == 'above' else 392)
+        tag = f'<div class="tag">{md(hy)}</div>' if hy else ''
+        if s.hy_pos == 'above':
+            body = (f'<div class="tag" style="margin-bottom:{gap}px">{md(hy)}</div>' if hy else '<div class="tag" style="visibility:hidden">.</div>') + f'<div class="bigbox">{inner}</div>{under}'
+        else:  # word on top, its meaning right under it, then the waveform / IPA
+            body = f'<div class="bigbox">{inner}</div>' + (f'{under}<div class="tagu">{tag}</div>' if stress else f'<div class="tagu">{tag}</div>{under}')
+        s.B.append(f'<div class="slot" id="{i}" style="top:{top}px">{body}</div>')
         s.j(f'tl.set("#{i}",{{opacity:1,y:0,filter:"blur(0px)"}},{at:.3f})'
             f'.fromTo("#{i} .bigbox",{{opacity:0,scale:1.5,filter:"blur(14px)"}},{{opacity:1,scale:1,filter:"blur(0px)",duration:.18,ease:"power3.out"}},{at:.3f})'
-            f'.fromTo("#{i} .tag",{{opacity:0,y:20}},{{opacity:1,y:0,duration:.25,ease:"power2.out"}},{at + .08:.3f})'
+            f'.fromTo("#{i} .tag",{{opacity:0,y:{20 if s.hy_pos == "above" else -14}}},{{opacity:1,y:0,duration:.25,ease:"power2.out"}},{at + .12:.3f})'
             f'.to("#{i}",{{opacity:0,y:-24,filter:"blur(10px)",duration:.2,ease:"power2.in"}},{end:.3f});')
         return i
 
@@ -121,7 +128,7 @@ class Pulse:
             else:
                 txt = ''.join(o['syl']); fs = int(min(176, 930 / max(1, .42 * len(txt))))
                 syl = ''.join(f'<span class="syl">{esc(x)}</span>' for x in o['syl'])
-                i = s._slot(a, end, o['hy'], f'<div class="big" style="font-size:{fs}px">{syl}</div>', f'<div class="ipa">{esc(o["ipa"])}</div>', gap=34)
+                i = s._slot(a, end, o['hy'], f'<div class="big" style="font-size:{fs}px">{syl}</div>', f'<div class="ipa">{esc(o["ipa"])}</div>', gap=34, stress=True)
                 beat = a + .3
                 s.j(f'tl.to("#{i} .syl:nth-child({o["stress"] + 1})",{{y:-30,scale:1.12,color:"var(--caramel)",duration:.22,ease:"back.out(2)"}},{beat:.3f})'
                     f'.to("#{i} .syl:not(:nth-child({o["stress"] + 1}))",{{opacity:.6,duration:.22}},{beat:.3f})'
@@ -179,7 +186,10 @@ class Pulse:
            '-map', '[v]', '-an', '-c:v', 'libx264', '-crf', '14', '-g', '15', '-pix_fmt', 'yuv420p', w + '/p/base.mp4')
         F = lambda n, p, x='': f"@font-face{{font-family:{n};{x}src:url(data:font/woff2;base64,{b(p)})}}"
         th = s.th; oy = s.cy / 19.2
-        css = (F('IS', 'files/instrument-serif-latin-400-italic.woff2', 'font-style:italic;') + F('ISR', 'files/instrument-serif-latin-400-normal.woff2')
+        ff = lambda n, path: f"@font-face{{font-family:{n};font-weight:100 900;src:url(data:font/{'otf' if path.lower().endswith('otf') else 'ttf'};base64,{base64.b64encode(open(path, 'rb').read()).decode()})}}"
+        HYB = 'HYB,' if 'hy_big' in s.fonts else ''; HYT = 'HYT,' if 'hy_text' in s.fonts else ''
+        extra = (ff('HYB', s.fonts['hy_big']) if HYB else '') + (ff('HYT', s.fonts['hy_text']) if HYT else '')
+        css = (extra + F('IS', 'files/instrument-serif-latin-400-italic.woff2', 'font-style:italic;') + F('ISR', 'files/instrument-serif-latin-400-normal.woff2')
                + F('IT', 'files/inter-tight-latin-wght-normal.woff2', 'font-weight:100 900;') + F('IT', 'files/inter-tight-latin-ext-wght-normal.woff2', 'font-weight:100 900;unicode-range:U+0100-024F,U+0250-02AF,U+1E00-1EFF;')
                + F('NA', 'files/noto-sans-armenian-armenian-wght-normal.woff2', 'font-weight:100 900;') + F('NSA', 'files/noto-serif-armenian-armenian-wght-normal.woff2', 'font-weight:100 900;')
                + f''':root{{--esp:{th['esp']};--mocha:{th['mocha']};--caramel:{th['caramel']};--latte:{th['latte']};--cream:{th['cream']}}}
@@ -191,18 +201,19 @@ class Pulse:
 #pill{{position:absolute;left:540px;top:{s.cy - 62}px;width:{s.pill_min}px;margin-left:-{s.pill_min // 2}px;height:124px;border-radius:62px;background:var(--esp);box-shadow:0 14px 40px rgba(30,18,12,.45),inset 0 0 0 2px rgba(226,180,138,.18)}}
 .ch{{position:absolute;left:0;width:1080px;text-align:center;transform:translateY(-50%);font-weight:700;white-space:nowrap;opacity:0;letter-spacing:-.01em}}.ch span{{display:inline-block;margin:0 .13em;opacity:0;color:var(--cream)}}
 .slot{{position:absolute;left:0;width:1080px;text-align:center;opacity:0}}
-.tag{{display:inline-block;font-family:NA,IT;font-weight:700;font-size:42px;background:var(--esp);color:var(--cream);padding:8px 26px 12px;border-radius:14px;margin-bottom:6px}}.tag b{{color:var(--caramel);font-weight:800}}
+.tag{{display:inline-block;font-family:{HYT}NA,IT;font-weight:700;font-size:42px;background:var(--esp);color:var(--cream);padding:8px 26px 12px;border-radius:14px;margin-bottom:6px}}.tag b{{color:var(--caramel);font-weight:800}}
+.tagu{{margin-top:6px;min-height:58px}}.tagu .tag{{margin:0;font-size:40px;padding:6px 22px 10px;background:rgba(42,28,21,.82)}}
 .bigbox{{height:182px;display:flex;align-items:flex-end;justify-content:center}}
 .big{{font-family:IS,NSA,serif;font-style:italic;color:var(--caramel);line-height:1;white-space:nowrap;text-shadow:0 6px 30px rgba(30,18,12,.55);letter-spacing:-.01em}}.syl{{display:inline-block;margin:0 .03em;color:var(--cream)}}
 .wave{{display:block;margin:12px auto 0;width:792px;height:64px}}.wave rect{{fill:var(--caramel)}}
 .ipa{{font-family:IT,"DejaVu Sans",sans-serif;font-size:50px;color:var(--cream);margin-top:12px;text-shadow:0 2px 14px rgba(30,18,12,.7)}}
 .sect{{position:absolute;inset:0;pointer-events:none}}.band{{position:absolute;left:0;width:1080px;background:var(--esp)}}.band.m{{background:var(--mocha)}}
 .st{{position:absolute;left:0;width:1080px;top:960px;transform:translateY(-50%);text-align:center;opacity:0}}.st .n{{font-family:IS;font-style:italic;color:var(--caramel);font-size:92px;line-height:1}}
-.st .l{{font-family:NSA,ISR,serif;font-weight:700;font-size:104px;line-height:1.15;margin-top:4px}}.st .s{{font-family:IT;font-weight:600;font-size:36px;color:rgba(246,236,223,.75);margin-top:16px;letter-spacing:.16em;text-transform:uppercase}}
-.rc{{position:absolute;inset:0;padding:380px 92px 0;opacity:0}}.rc .t{{font-family:NSA,serif;font-weight:700;font-size:92px;color:var(--caramel);margin-bottom:44px}}
+.st .l{{font-family:{HYB}NSA,ISR,serif;font-weight:700;font-size:104px;line-height:1.15;margin-top:4px}}.st .s{{font-family:IT;font-weight:600;font-size:36px;color:rgba(246,236,223,.75);margin-top:16px;letter-spacing:.16em;text-transform:uppercase}}
+.rc{{position:absolute;inset:0;padding:380px 92px 0;opacity:0}}.rc .t{{font-family:{HYB}NSA,serif;font-weight:700;font-size:92px;color:var(--caramel);margin-bottom:44px}}
 .rc .it{{display:flex;align-items:baseline;margin:0 0 24px}}.rc .ck{{display:inline-block;width:60px;flex:none;font-weight:800;font-size:54px;color:var(--caramel)}}
-.rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:NA;font-size:38px;color:rgba(246,236,223,.75);margin-top:4px}}
-.rc .cta{{display:inline-block;margin-top:40px;background:var(--caramel);color:var(--esp);font-family:NA,IT;font-weight:800;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}}''')
+.rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:{HYT}NA;font-size:38px;color:rgba(246,236,223,.75);margin-top:4px}}
+.rc .cta{{display:inline-block;margin-top:40px;background:var(--caramel);color:var(--esp);font-family:{HYT}NA,IT;font-weight:800;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}}''')
         nl = '\n'
         H = f'''<!doctype html><html><head><meta charset="utf-8"><script src="d/gsap.min.js"></script><style>{css}</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="{s.D:.3f}" data-fps="30">
 <div id="V"><div id="Z"><video id="v" src="base.mp4" muted playsinline data-start="0" data-duration="{s.D:.3f}" data-track-index="0"></video></div><div id="G"></div></div>
