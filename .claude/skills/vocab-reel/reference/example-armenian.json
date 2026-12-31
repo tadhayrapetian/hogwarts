@@ -1,0 +1,26 @@
+{
+  "talk": "talk.mp4",
+  "transcript": "words.json",
+  "output": "reluctant-hy.mp4",
+  "steps": 5,
+  "end": 22.6,
+  "timeline": [ { "talk": [0] } ],
+  "pages": [
+    { "at": 0.1, "header": false, "blocks": [
+      { "kind": "word", "text": "reluctant", "at": 0.2, "highlightAll": true, "highlightAt": 1.2 } ] },
+
+    { "at": 3.0, "step": 1, "title": "Հասկանալ", "blocks": [
+      { "kind": "text", "text": "Հասկանալ բառը\nհամատեքստում", "at": 5.6, "sync": true },
+      { "kind": "text", "text": "Նայենք օրինակին", "size": "s", "italic": true, "at": 8.3, "sync": true } ] },
+
+    { "at": 10.8, "step": 1, "title": "Հասկանալ", "blocks": [
+      { "kind": "example", "image": "img/swim.png", "at": 11.0, "textAt": 11.4, "stagger": 0.16,
+        "text": "He was\n**reluctant** to jump\ninto the cold water." },
+      { "kind": "chips", "rows": [
+        [ { "text": "չէր ուզում", "at": 12.9 }, { "text": "տատանվում էր", "at": 15.5 } ],
+        [ { "text": "բայց վերջում ցատկեց", "say": "վերմցվ", "after": 17 } ] ] } ] },
+
+    { "at": 19.4, "step": 1, "title": "Հասկանալ", "keep": true, "blocks": [
+      { "kind": "text", "text": "Ուրեմն նա [[դժկամ]] էր", "size": "m", "at": 19.9, "sync": true } ] }
+  ]
+}
