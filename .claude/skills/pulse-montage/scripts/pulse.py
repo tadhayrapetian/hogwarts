@@ -167,6 +167,19 @@ class Pulse:
         s.j(f'tl.fromTo("#{i} .cta",{{opacity:0,scale:.6}},{{opacity:1,scale:1,duration:.4,ease:"back.out(1.8)"}},{t:.3f});')
         s.snd('ping_riser', t0)
 
+    def outro(s, photo, handle, text='Բաժանորդագրվիր, որ ամեն օր անգլերեն սովորես', btn='Բաժանորդագրվել', after=4.6):
+        """End card on the freeze, `after` s past the end of speech (set hold >= after + 3): round photo, @handle, follow request, button."""
+        t0 = s.T + after; i = s._id(); ext = os.path.splitext(photo)[1].lower().strip('.').replace('jpg', 'jpeg')
+        src = f"data:image/{ext};base64,{base64.b64encode(open(photo, 'rb').read()).decode()}"
+        s.B.append(f'<div class="oc" id="{i}"><div class="ring"><img src="{src}"></div><div class="h">{esc(handle)}</div><div class="m">{md(text)}</div><div class="b">{esc(btn)}<span class="pl">+</span></div></div>')
+        s.j(f'tl.fromTo("#{i}",{{opacity:0}},{{opacity:1,duration:.3,ease:"power2.out"}},{t0:.3f})'
+            f'.fromTo("#{i} .ring",{{scale:.4,opacity:0}},{{scale:1,opacity:1,duration:.5,ease:"back.out(1.7)"}},{t0 + .1:.3f})'
+            f'.fromTo("#{i} .h",{{y:30,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + .35:.3f})'
+            f'.fromTo("#{i} .m",{{y:30,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"power3.out"}},{t0 + .5:.3f})'
+            f'.fromTo("#{i} .b",{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.45,ease:"back.out(2)"}},{t0 + .75:.3f})'
+            f'.to("#{i} .b",{{scale:1.07,duration:.35,yoyo:true,repeat:3,ease:"sine.inOut"}},{t0 + 1.3:.3f});')
+        s.snd('woosh', t0); s.snd('ui_pop', t0 + .75)
+
     # ---------- build ----------
     def build(s, out, render=True):
         w = s.w; s._emit_slots()
@@ -220,6 +233,10 @@ class Pulse:
 .rc{{position:absolute;inset:0;padding:380px 92px 0;opacity:0}}.rc .t{{font-family:{HYB}NSA,serif;font-weight:700;font-size:92px;color:var(--caramel);margin-bottom:44px}}
 .rc .it{{display:flex;align-items:baseline;margin:0 0 24px}}.rc .ck{{display:inline-block;width:60px;flex:none;font-weight:800;font-size:54px;color:var(--caramel)}}
 .rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:MS,{HYT}NA;font-weight:700;font-size:40px;color:rgba(246,236,223,.9);margin-top:6px}}
+.oc{{position:absolute;inset:0;background:var(--esp);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;text-align:center;padding:0 90px}}
+.oc .ring{{width:420px;height:420px;border-radius:50%;padding:10px;background:linear-gradient(135deg,var(--caramel),var(--mocha));box-shadow:0 30px 80px rgba(0,0,0,.45)}}.oc img{{width:100%;height:100%;border-radius:50%;object-fit:cover;border:8px solid var(--esp)}}
+.oc .h{{margin-top:48px;font-family:MS,IT;font-weight:800;font-size:58px;color:var(--cream)}}.oc .m{{margin-top:22px;font-family:{HYB}NSA,serif;font-size:62px;line-height:1.2;color:var(--caramel)}}.oc .m b{{color:var(--cream)}}
+.oc .b{{margin-top:56px;background:var(--caramel);color:var(--esp);font-family:MS,{HYT}NA;font-weight:800;font-size:44px;padding:22px 52px 26px;border-radius:70px;display:inline-flex;gap:18px;align-items:center}}.oc .pl{{font-size:56px;line-height:0}}
 .rc .cta{{display:inline-block;margin-top:40px;background:var(--caramel);color:var(--esp);font-family:MS,{HYT}NA,IT;font-weight:800;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}}''')
         nl = '\n'
         H = f'''<!doctype html><html><head><meta charset="utf-8"><script src="d/gsap.min.js"></script><style>{css}</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="{s.D:.3f}" data-fps="30">

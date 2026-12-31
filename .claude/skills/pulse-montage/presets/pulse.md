@@ -33,3 +33,4 @@ python3 my_reel.py clip.mp4 words.json out.mp4
 - `stress(say, syl, stress, ipa, hy)`, `section(at, num, label, sub, intro=False)`, `recap(title, [(en, hy)], cta)`, `build(out)`.
 - Проверка кадров перед полным рендером: `build(out, render=False)`, потом `npx hyperframes snapshot p --at 3,17.5,26 --no-end -o snaps` в рабочей папке.
 - Минута видео рендерится в HyperFrames примерно за 5 минут.
+- **Финальная карточка (`outro`).** После итогового списка: круглое фото Тада в карамельном кольце, его @ник, просьба подписаться (армянский, Contrast) и пульсирующая кнопка «Բաժանորդագրվել +». `p.outro("tad.jpg", "@ник")`, hold ставь ≥ 7.6 с. Ставь в каждый ролик, если Тад не сказал иначе.
