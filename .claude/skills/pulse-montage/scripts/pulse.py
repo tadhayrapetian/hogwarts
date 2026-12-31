@@ -189,6 +189,11 @@ class Pulse:
         ff = lambda n, path: f"@font-face{{font-family:{n};font-weight:100 900;src:url(data:font/{'otf' if path.lower().endswith('otf') else 'ttf'};base64,{base64.b64encode(open(path, 'rb').read()).decode()})}}"
         HYB = 'HYB,' if 'hy_big' in s.fonts else ''; HYT = 'HYT,' if 'hy_text' in s.fonts else ''
         extra = (ff('HYB', s.fonts['hy_big']) if HYB else '') + (ff('HYT', s.fonts['hy_text']) if HYT else '')
+        # Montserrat (Tad's text font) for captions and the Latin part of every line; it has no Armenian, which falls back to the Armenian fonts
+        MSW = dict(Regular=400, Medium=500, SemiBold=600, Bold=700, ExtraBold=800, Black=900)
+        for wn, wv in MSW.items():
+            fpth = os.path.join(HERE, '..', 'assets', 'fonts', f'Montserrat-{wn}.ttf')
+            if os.path.exists(fpth): extra += f"@font-face{{font-family:MS;font-weight:{wv};src:url(data:font/ttf;base64,{base64.b64encode(open(fpth, 'rb').read()).decode()})}}"
         css = (extra + F('IS', 'files/instrument-serif-latin-400-italic.woff2', 'font-style:italic;') + F('ISR', 'files/instrument-serif-latin-400-normal.woff2')
                + F('IT', 'files/inter-tight-latin-wght-normal.woff2', 'font-weight:100 900;') + F('IT', 'files/inter-tight-latin-ext-wght-normal.woff2', 'font-weight:100 900;unicode-range:U+0100-024F,U+0250-02AF,U+1E00-1EFF;')
                + F('NA', 'files/noto-sans-armenian-armenian-wght-normal.woff2', 'font-weight:100 900;') + F('NSA', 'files/noto-serif-armenian-armenian-wght-normal.woff2', 'font-weight:100 900;')
@@ -199,9 +204,9 @@ class Pulse:
 #F{{position:absolute;inset:0;background:var(--cream);opacity:0}}
 #bart{{position:absolute;left:60px;top:116px;width:960px;height:6px;border-radius:6px;background:rgba(246,236,223,.22)}}#barw{{position:absolute;left:60px;top:116px;width:960px;height:6px;transform-origin:left center}}#bar{{width:100%;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--latte),var(--caramel))}}
 #pill{{position:absolute;left:540px;top:{s.cy - 62}px;width:{s.pill_min}px;margin-left:-{s.pill_min // 2}px;height:124px;border-radius:62px;background:var(--esp);box-shadow:0 14px 40px rgba(30,18,12,.45),inset 0 0 0 2px rgba(226,180,138,.18)}}
-.ch{{position:absolute;left:0;width:1080px;text-align:center;transform:translateY(-50%);font-weight:700;white-space:nowrap;opacity:0;letter-spacing:-.01em}}.ch span{{display:inline-block;margin:0 .13em;opacity:0;color:var(--cream)}}
+.ch{{position:absolute;left:0;width:1080px;text-align:center;transform:translateY(-50%);font-family:MS,IT,sans-serif;font-weight:700;white-space:nowrap;opacity:0;letter-spacing:-.01em}}.ch span{{display:inline-block;margin:0 .13em;opacity:0;color:var(--cream)}}
 .slot{{position:absolute;left:0;width:1080px;text-align:center;opacity:0}}
-.tag{{display:inline-block;font-family:{HYT}NA,IT;font-weight:700;font-size:42px;background:var(--esp);color:var(--cream);padding:8px 26px 12px;border-radius:14px;margin-bottom:6px}}.tag b{{color:var(--caramel);font-weight:800}}
+.tag{{display:inline-block;font-family:MS,{HYT}NA,IT;font-weight:700;font-size:42px;background:var(--esp);color:var(--cream);padding:8px 26px 12px;border-radius:14px;margin-bottom:6px}}.tag b{{color:var(--caramel);font-weight:800}}
 .tagu{{margin-top:6px;min-height:58px}}.tagu .tag{{margin:0;font-size:40px;padding:6px 22px 10px;background:rgba(42,28,21,.82)}}
 .bigbox{{height:182px;display:flex;align-items:flex-end;justify-content:center}}
 .big{{font-family:IS,NSA,serif;font-style:italic;color:var(--caramel);line-height:1;white-space:nowrap;text-shadow:0 6px 30px rgba(30,18,12,.55);letter-spacing:-.01em}}.syl{{display:inline-block;margin:0 .03em;color:var(--cream)}}
@@ -209,11 +214,11 @@ class Pulse:
 .ipa{{font-family:IT,"DejaVu Sans",sans-serif;font-size:50px;color:var(--cream);margin-top:12px;text-shadow:0 2px 14px rgba(30,18,12,.7)}}
 .sect{{position:absolute;inset:0;pointer-events:none}}.band{{position:absolute;left:0;width:1080px;background:var(--esp)}}.band.m{{background:var(--mocha)}}
 .st{{position:absolute;left:0;width:1080px;top:960px;transform:translateY(-50%);text-align:center;opacity:0}}.st .n{{font-family:IS;font-style:italic;color:var(--caramel);font-size:92px;line-height:1}}
-.st .l{{font-family:{HYB}NSA,ISR,serif;font-weight:700;font-size:104px;line-height:1.15;margin-top:4px}}.st .s{{font-family:IT;font-weight:600;font-size:36px;color:rgba(246,236,223,.75);margin-top:16px;letter-spacing:.16em;text-transform:uppercase}}
+.st .l{{font-family:{HYB}NSA,ISR,serif;font-weight:700;font-size:104px;line-height:1.15;margin-top:4px}}.st .s{{font-family:MS,IT;font-weight:600;font-size:36px;color:rgba(246,236,223,.75);margin-top:16px;letter-spacing:.16em;text-transform:uppercase}}
 .rc{{position:absolute;inset:0;padding:380px 92px 0;opacity:0}}.rc .t{{font-family:{HYB}NSA,serif;font-weight:700;font-size:92px;color:var(--caramel);margin-bottom:44px}}
 .rc .it{{display:flex;align-items:baseline;margin:0 0 24px}}.rc .ck{{display:inline-block;width:60px;flex:none;font-weight:800;font-size:54px;color:var(--caramel)}}
-.rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:{HYT}NA;font-size:38px;color:rgba(246,236,223,.75);margin-top:4px}}
-.rc .cta{{display:inline-block;margin-top:40px;background:var(--caramel);color:var(--esp);font-family:{HYT}NA,IT;font-weight:800;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}}''')
+.rc .en{{display:block;font-family:IS,serif;font-style:italic;font-size:84px;line-height:1}}.rc .hy{{display:block;font-family:MS,{HYT}NA;font-size:38px;color:rgba(246,236,223,.75);margin-top:4px}}
+.rc .cta{{display:inline-block;margin-top:40px;background:var(--caramel);color:var(--esp);font-family:MS,{HYT}NA,IT;font-weight:800;font-size:40px;padding:18px 36px 22px;border-radius:60px;white-space:nowrap}}''')
         nl = '\n'
         H = f'''<!doctype html><html><head><meta charset="utf-8"><script src="d/gsap.min.js"></script><style>{css}</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="{s.D:.3f}" data-fps="30">
 <div id="V"><div id="Z"><video id="v" src="base.mp4" muted playsinline data-start="0" data-duration="{s.D:.3f}" data-track-index="0"></video></div><div id="G"></div></div>
