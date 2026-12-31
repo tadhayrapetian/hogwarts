@@ -71,7 +71,7 @@ class Pulse:
         for i, w in enumerate(s.TW):
             if cur and (w['s'] - s.TW[i - 1]['e'] > gap or len(cur) >= max_words or len(' '.join(x['text'] for x in cur)) + len(w['text']) > max_chars): ch.append(cur); cur = []
             cur.append(w)
-            if re.search(r'[.,?!]$', w['text']): ch.append(cur); cur = []
+            if re.search(r'[.,?!։՝]$', w['text']): ch.append(cur); cur = []
         if cur: ch.append(cur)
         for n, c in enumerate(ch):
             a = c[0]['s'] - .05; b = ch[n + 1][0]['s'] - .05 if n + 1 < len(ch) else min(s.T, c[-1]['e'] + .8)
@@ -246,7 +246,7 @@ class Pulse:
 #F{{position:absolute;inset:0;background:var(--cream);opacity:0}}
 #bart{{position:absolute;left:60px;top:116px;width:960px;height:6px;border-radius:6px;background:rgba(246,236,223,.22)}}#barw{{position:absolute;left:60px;top:116px;width:960px;height:6px;transform-origin:left center}}#bar{{width:100%;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--latte),var(--caramel))}}
 #pill{{position:absolute;left:540px;top:{s.cy - 62}px;width:{s.pill_min}px;margin-left:-{s.pill_min // 2}px;height:124px;border-radius:62px;background:var(--esp);box-shadow:0 14px 40px rgba(30,18,12,.45),inset 0 0 0 2px rgba(226,180,138,.18)}}
-.ch{{position:absolute;left:0;width:1080px;text-align:center;transform:translateY(-50%);font-family:MS,IT,sans-serif;font-weight:700;white-space:nowrap;opacity:0;letter-spacing:-.01em}}.ch span{{display:inline-block;margin:0 .13em;opacity:0;color:var(--cream)}}
+.ch{{position:absolute;left:0;width:1080px;text-align:center;transform:translateY(-50%);font-family:MS,{HYT}NA,IT,sans-serif;font-weight:700;white-space:nowrap;opacity:0;letter-spacing:-.01em}}.ch span{{display:inline-block;margin:0 .13em;opacity:0;color:var(--cream)}}
 .slot{{position:absolute;left:0;width:1080px;text-align:center;opacity:0}}
 .tag{{display:inline-block;font-family:MS,{HYT}NA,IT;font-weight:700;font-size:42px;background:var(--esp);color:var(--cream);padding:8px 26px 12px;border-radius:14px;margin-bottom:6px}}.tag b{{color:var(--caramel);font-weight:800}}
 .tagu{{margin-top:6px;min-height:58px}}.tagu .tag{{margin:0;font-size:40px;padding:6px 22px 10px;background:rgba(42,28,21,.82)}}
